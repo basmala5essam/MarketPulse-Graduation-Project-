@@ -1,3 +1,4 @@
+-- Active: 1791130657023@@196.221.145.204@1433@MarketPulseDW
 IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'silver')
     EXEC('CREATE SCHEMA silver');
 
@@ -5,7 +6,6 @@ IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'silver')
 -- (silver is rebuilt from bronze, so this is safe). Delete these 4 lines after the first successful run.
 DROP TABLE IF EXISTS silver.events;
 DROP TABLE IF EXISTS silver.monthly_risk;
-DROP TABLE IF EXISTS silver.correlation_matrix;
 DROP TABLE IF EXISTS silver.benchmark_prices;
 
 IF OBJECT_ID('silver.market_prices', 'U') IS NULL
@@ -706,6 +706,7 @@ CREATE TABLE silver.risk_metrics (
     ticker NVARCHAR(10) NOT NULL,
     daily_volatility DECIMAL(18,8),
     annualized_volatility DECIMAL(18,8),
+    beta DECIMAL(18,8),
     max_drawdown DECIMAL(18,8),
     sharpe_ratio DECIMAL(18,8),
     var_95_hist DECIMAL(18,8),
@@ -732,6 +733,7 @@ risk_metrics_cleaned AS (
         UPPER(LTRIM(RTRIM(ticker))) AS ticker,
         TRY_CAST(NULLIF(LTRIM(RTRIM(daily_volatility)), '') AS DECIMAL(18,8)) AS daily_volatility,
         TRY_CAST(NULLIF(LTRIM(RTRIM(annualized_volatility)), '') AS DECIMAL(18,8)) AS annualized_volatility,
+        TRY_CAST(NULLIF(LTRIM(RTRIM(beta)), '') AS DECIMAL(18,8)) AS beta,
         TRY_CAST(NULLIF(LTRIM(RTRIM(max_drawdown)), '') AS DECIMAL(18,8)) AS max_drawdown,
         TRY_CAST(NULLIF(LTRIM(RTRIM(sharpe_ratio)), '') AS DECIMAL(18,8)) AS sharpe_ratio,
         TRY_CAST(NULLIF(LTRIM(RTRIM(var_95_hist)), '') AS DECIMAL(18,8)) AS var_95_hist,
@@ -743,14 +745,15 @@ risk_metrics_cleaned AS (
 ),
 risk_metrics_flagged AS (
     SELECT
-        ticker, daily_volatility, annualized_volatility, max_drawdown, sharpe_ratio, var_95_hist, var_95_param, var_99_hist, var_99_param,
+        ticker, daily_volatility, annualized_volatility,beta, max_drawdown, sharpe_ratio, var_95_hist, var_95_param, var_99_hist, var_99_param,
         CASE WHEN
-            ticker IS NULL OR daily_volatility IS NULL OR annualized_volatility IS NULL OR max_drawdown IS NULL OR sharpe_ratio IS NULL OR var_95_hist IS NULL OR var_95_param IS NULL OR var_99_hist IS NULL OR var_99_param IS NULL
+            ticker IS NULL OR daily_volatility IS NULL OR annualized_volatility IS NULL OR beta IS NULL OR max_drawdown IS NULL OR sharpe_ratio IS NULL OR var_95_hist IS NULL OR var_95_param IS NULL OR var_99_hist IS NULL OR var_99_param IS NULL
         THEN 1 ELSE 0 END AS has_missing_value,
         CASE WHEN
             (ticker IS NOT NULL AND LEN(ticker) > 10)
         OR (daily_volatility IS NOT NULL AND TRY_CAST(daily_volatility AS DECIMAL(18,8)) IS NULL)
         OR (annualized_volatility IS NOT NULL AND TRY_CAST(annualized_volatility AS DECIMAL(18,8)) IS NULL)
+        OR (beta IS NOT NULL AND TRY_CAST(beta AS DECIMAL(18,8)) IS NULL)
         OR (max_drawdown IS NOT NULL AND TRY_CAST(max_drawdown AS DECIMAL(18,8)) IS NULL)
         OR (sharpe_ratio IS NOT NULL AND TRY_CAST(sharpe_ratio AS DECIMAL(18,8)) IS NULL)
         OR (var_95_hist IS NOT NULL AND TRY_CAST(var_95_hist AS DECIMAL(18,8)) IS NULL)
@@ -771,6 +774,7 @@ WHEN MATCHED THEN
     UPDATE SET
         daily_volatility = src.daily_volatility,
         annualized_volatility = src.annualized_volatility,
+        beta = src.beta,
         max_drawdown = src.max_drawdown,
         sharpe_ratio = src.sharpe_ratio,
         var_95_hist = src.var_95_hist,
@@ -781,8 +785,8 @@ WHEN MATCHED THEN
         tgt.has_invalid_value = src.has_invalid_value,
         tgt.has_outlier_value = src.has_outlier_value
 WHEN NOT MATCHED THEN
-    INSERT (ticker, daily_volatility, annualized_volatility, max_drawdown, sharpe_ratio, var_95_hist, var_95_param, var_99_hist, var_99_param, has_missing_value, has_invalid_value, has_outlier_value)
-    VALUES (src.ticker, src.daily_volatility, src.annualized_volatility, src.max_drawdown, src.sharpe_ratio, src.var_95_hist, src.var_95_param, src.var_99_hist, src.var_99_param, src.has_missing_value, src.has_invalid_value, src.has_outlier_value);
+    INSERT (ticker, daily_volatility, annualized_volatility, beta, max_drawdown, sharpe_ratio, var_95_hist, var_95_param, var_99_hist, var_99_param, has_missing_value, has_invalid_value, has_outlier_value)
+    VALUES (src.ticker, src.daily_volatility, src.annualized_volatility, src.beta, src.max_drawdown, src.sharpe_ratio, src.var_95_hist, src.var_95_param, src.var_99_hist, src.var_99_param, src.has_missing_value, src.has_invalid_value, src.has_outlier_value);
 
 SELECT
     SUM(CAST(has_missing_value AS INT)) AS rows_missing,
@@ -791,181 +795,93 @@ SELECT
 FROM silver.risk_metrics;
 GO
 
+
 IF OBJECT_ID('silver.monthly_risk', 'U') IS NULL
 CREATE TABLE silver.monthly_risk (
-    ticker NVARCHAR(10) NOT NULL,
-    [date] DATE NOT NULL,
-    volatility_30d DECIMAL(18,6),
-    max_drawdown DECIMAL(18,6),
+    [ticker] NVARCHAR(10) NOT NULL,
+    [month_end] DATE NOT NULL,
+    [monthly_return] DECIMAL(18,6),
+    [vol_20d_ann] DECIMAL(18,6),
+    [drawdown_eom] DECIMAL(18,6),
+    [max_drawdown_in_month] DECIMAL(18,6),
     has_missing_value BIT NOT NULL DEFAULT 0,
     has_invalid_value BIT NOT NULL DEFAULT 0,
     has_outlier_value BIT NOT NULL DEFAULT 0,
-    CONSTRAINT PK_silver_monthly_risk PRIMARY KEY (ticker, [date])
+    CONSTRAINT PK_silver_monthly_risk PRIMARY KEY ([ticker], [month_end])
 );
 GO
 
-WITH risk_latest AS (
+WITH mrisk_latest AS (
     SELECT *,
         ROW_NUMBER() OVER (
-            PARTITION BY UPPER(LTRIM(RTRIM(ticker))), TRY_CAST(NULLIF(LTRIM(RTRIM([date])), '') AS DATE)
+            PARTITION BY LEFT(UPPER(NULLIF(LTRIM(RTRIM([ticker])), '')), 10), COALESCE(TRY_CAST(NULLIF(LTRIM(RTRIM([month_end])), '') AS DATE), TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([month_end])), '') AS DATETIMEOFFSET) AS DATE))
             ORDER BY bronze_id DESC
         ) AS rn
     FROM bronze.monthly_risk
-    WHERE NULLIF(LTRIM(RTRIM(ticker)), '') IS NOT NULL
-      AND TRY_CAST(NULLIF(LTRIM(RTRIM([date])), '') AS DATE) IS NOT NULL
+    WHERE LEFT(UPPER(NULLIF(LTRIM(RTRIM([ticker])), '')), 10) IS NOT NULL
+      AND COALESCE(TRY_CAST(NULLIF(LTRIM(RTRIM([month_end])), '') AS DATE), TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([month_end])), '') AS DATETIMEOFFSET) AS DATE)) IS NOT NULL
 ),
-risk_cleaned AS (
+mrisk_cleaned AS (
     SELECT
-        UPPER(LTRIM(RTRIM(ticker))) AS ticker,
-        TRY_CAST(NULLIF(LTRIM(RTRIM([date])), '') AS DATE) AS [date],
-        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM(volatility_30d)), '') AS FLOAT) AS DECIMAL(18,6)) AS volatility_30d,
-        NULLIF(LTRIM(RTRIM(volatility_30d)), '') AS raw_volatility_30d,
-        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM(max_drawdown)), '') AS FLOAT) AS DECIMAL(18,6)) AS max_drawdown,
-        NULLIF(LTRIM(RTRIM(max_drawdown)), '') AS raw_max_drawdown
-    FROM risk_latest
+        LEFT(UPPER(NULLIF(LTRIM(RTRIM([ticker])), '')), 10) AS [ticker],
+        NULLIF(LTRIM(RTRIM([ticker])), '') AS [raw_ticker],
+        COALESCE(TRY_CAST(NULLIF(LTRIM(RTRIM([month_end])), '') AS DATE), TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([month_end])), '') AS DATETIMEOFFSET) AS DATE)) AS [month_end],
+        NULLIF(LTRIM(RTRIM([month_end])), '') AS [raw_month_end],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([monthly_return])), '') AS FLOAT) AS DECIMAL(18,6)) AS [monthly_return],
+        NULLIF(LTRIM(RTRIM([monthly_return])), '') AS [raw_monthly_return],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([vol_20d_ann])), '') AS FLOAT) AS DECIMAL(18,6)) AS [vol_20d_ann],
+        NULLIF(LTRIM(RTRIM([vol_20d_ann])), '') AS [raw_vol_20d_ann],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([drawdown_eom])), '') AS FLOAT) AS DECIMAL(18,6)) AS [drawdown_eom],
+        NULLIF(LTRIM(RTRIM([drawdown_eom])), '') AS [raw_drawdown_eom],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([max_drawdown_in_month])), '') AS FLOAT) AS DECIMAL(18,6)) AS [max_drawdown_in_month],
+        NULLIF(LTRIM(RTRIM([max_drawdown_in_month])), '') AS [raw_max_drawdown_in_month]
+    FROM mrisk_latest
     WHERE rn = 1
 ),
-risk_flagged AS (
+mrisk_flagged AS (
     SELECT
-        ticker, [date], volatility_30d, max_drawdown,
-        CASE WHEN raw_volatility_30d IS NULL OR raw_max_drawdown IS NULL
+        [ticker], [month_end], [monthly_return], [vol_20d_ann], [drawdown_eom], [max_drawdown_in_month],
+        CASE WHEN [raw_monthly_return] IS NULL
+            OR [raw_vol_20d_ann] IS NULL
+            OR [raw_drawdown_eom] IS NULL
+            OR [raw_max_drawdown_in_month] IS NULL
         THEN 1 ELSE 0 END AS has_missing_value,
-        CASE WHEN (raw_volatility_30d IS NOT NULL AND volatility_30d IS NULL)
-            OR (raw_max_drawdown IS NOT NULL AND max_drawdown IS NULL)
+        CASE WHEN LEN([raw_ticker]) > 10
+            OR ([raw_month_end] IS NOT NULL AND [month_end] IS NULL)
+            OR ([raw_monthly_return] IS NOT NULL AND [monthly_return] IS NULL)
+            OR ([raw_vol_20d_ann] IS NOT NULL AND [vol_20d_ann] IS NULL)
+            OR ([raw_drawdown_eom] IS NOT NULL AND [drawdown_eom] IS NULL)
+            OR ([raw_max_drawdown_in_month] IS NOT NULL AND [max_drawdown_in_month] IS NULL)
         THEN 1 ELSE 0 END AS has_invalid_value,
-        CASE WHEN volatility_30d < 0 OR volatility_30d > 1
+        CASE WHEN [monthly_return] < -1.0 OR [monthly_return] > 1.0 OR [vol_20d_ann] < 0 OR [vol_20d_ann] > 1 OR [drawdown_eom] < -1.0 OR [drawdown_eom] > 0 OR [max_drawdown_in_month] < -1.0 OR [max_drawdown_in_month] > 0
         THEN 1 ELSE 0 END AS has_outlier_value
-    FROM risk_cleaned
+    FROM mrisk_cleaned
 )
 MERGE silver.monthly_risk AS tgt
-USING risk_flagged AS src
-    ON tgt.ticker = src.ticker AND tgt.[date] = src.[date]
+USING mrisk_flagged AS src
+    ON tgt.[ticker] = src.[ticker] AND tgt.[month_end] = src.[month_end]
 WHEN MATCHED THEN
     UPDATE SET
-        tgt.volatility_30d = src.volatility_30d,
-        tgt.max_drawdown = src.max_drawdown,
+        tgt.[monthly_return] = src.[monthly_return],
+        tgt.[vol_20d_ann] = src.[vol_20d_ann],
+        tgt.[drawdown_eom] = src.[drawdown_eom],
+        tgt.[max_drawdown_in_month] = src.[max_drawdown_in_month],
         tgt.has_missing_value = src.has_missing_value,
         tgt.has_invalid_value = src.has_invalid_value,
         tgt.has_outlier_value = src.has_outlier_value
 WHEN NOT MATCHED THEN
-    INSERT (ticker, [date], volatility_30d, max_drawdown, has_missing_value, has_invalid_value, has_outlier_value)
-    VALUES (src.ticker, src.[date], src.volatility_30d, src.max_drawdown, src.has_missing_value, src.has_invalid_value, src.has_outlier_value)
-;
+    INSERT ([ticker], [month_end], [monthly_return], [vol_20d_ann], [drawdown_eom], [max_drawdown_in_month], has_missing_value, has_invalid_value, has_outlier_value)
+    VALUES (src.[ticker], src.[month_end], src.[monthly_return], src.[vol_20d_ann], src.[drawdown_eom], src.[max_drawdown_in_month], src.has_missing_value, src.has_invalid_value, src.has_outlier_value)
+;   -- the semicolon that ends the MERGE statement
 GO
 
 SELECT
+    'monthly_risk' AS silver_table,
+    COUNT(*) AS total_rows,
     SUM(CAST(has_missing_value AS INT)) AS rows_missing,
     SUM(CAST(has_invalid_value AS INT)) AS rows_invalid,
     SUM(CAST(has_outlier_value AS INT)) AS rows_outlier
-FROM silver.monthly_risk;
-GO
-
-IF OBJECT_ID('silver.correlation_matrix', 'U') IS NULL
-CREATE TABLE silver.correlation_matrix (
-    ticker NVARCHAR(10) NOT NULL,
-    AAPL DECIMAL(18,6),
-    AMZN DECIMAL(18,6),
-    JNJ DECIMAL(18,6),
-    JPM DECIMAL(18,6),
-    KO DECIMAL(18,6),
-    LLY DECIMAL(18,6),
-    MSFT DECIMAL(18,6),
-    NVDA DECIMAL(18,6),
-    TSLA DECIMAL(18,6),
-    XOM DECIMAL(18,6),
-    has_missing_value BIT NOT NULL DEFAULT 0,
-    has_invalid_value BIT NOT NULL DEFAULT 0,
-    has_outlier_value BIT NOT NULL DEFAULT 0,
-    CONSTRAINT PK_silver_correlation_matrix PRIMARY KEY (ticker)
-);
-
-WITH corr_latest AS (
-    SELECT *,
-        ROW_NUMBER() OVER (
-            PARTITION BY (LTRIM(RTRIM(ticker)))
-            ORDER BY bronze_id DESC
-        ) AS rn
-    FROM bronze.correlation_matrix
-    WHERE NULLIF(LTRIM(RTRIM(ticker)), '') IS NOT NULL
-),
-corr_cleaned AS (
-    SELECT
-        UPPER(LTRIM(RTRIM(ticker))) AS ticker,
-        TRY_CAST(NULLIF(LTRIM(RTRIM(AAPL)), '') AS DECIMAL(18,6)) AS AAPL,
-        TRY_CAST(NULLIF(LTRIM(RTRIM(AMZN)), '') AS DECIMAL(18,6)) AS AMZN,
-        TRY_CAST(NULLIF(LTRIM(RTRIM(JNJ)), '') AS DECIMAL(18,6)) AS JNJ,
-        TRY_CAST(NULLIF(LTRIM(RTRIM(JPM)), '') AS DECIMAL(18,6)) AS JPM,
-        TRY_CAST(NULLIF(LTRIM(RTRIM(KO)), '') AS DECIMAL(18,6)) AS KO,
-        TRY_CAST(NULLIF(LTRIM(RTRIM(LLY)), '') AS DECIMAL(18,6)) AS LLY,
-        TRY_CAST(NULLIF(LTRIM(RTRIM(MSFT)), '') AS DECIMAL(18,6)) AS MSFT,
-        TRY_CAST(NULLIF(LTRIM(RTRIM(NVDA)), '') AS DECIMAL(18,6)) AS NVDA,
-        TRY_CAST(NULLIF(LTRIM(RTRIM(TSLA)), '') AS DECIMAL(18,6)) AS TSLA,
-        TRY_CAST(NULLIF(LTRIM(RTRIM(XOM)), '') AS DECIMAL(18,6)) AS XOM
-    FROM corr_latest
-    WHERE rn = 1
-),
-corr_flagged AS (
-    SELECT
-        ticker, AAPL, AMZN, JNJ, JPM, KO, LLY, MSFT, NVDA, TSLA, XOM,
-        CASE WHEN
-            ticker IS NULL OR AAPL IS NULL OR AMZN IS NULL OR JNJ IS NULL OR JPM IS NULL OR KO IS NULL OR LLY IS NULL OR MSFT IS NULL OR NVDA IS NULL OR TSLA IS NULL OR XOM IS NULL
-        THEN 1 ELSE 0 END AS has_missing_value,
-        CASE WHEN
-            (ticker IS NOT NULL AND LEN(ticker) > 10)
-        OR (AAPL IS NOT NULL AND TRY_CAST(AAPL AS DECIMAL(18,6)) IS NULL)
-        OR (AMZN IS NOT NULL AND TRY_CAST(AMZN AS DECIMAL(18,6)) IS NULL)
-        OR (JNJ IS NOT NULL AND TRY_CAST(JNJ AS DECIMAL(18,6)) IS NULL)
-        OR (JPM IS NOT NULL AND TRY_CAST(JPM AS DECIMAL(18,6)) IS NULL)
-        OR (KO IS NOT NULL AND TRY_CAST(KO AS DECIMAL(18,6)) IS NULL)
-        OR (LLY IS NOT NULL AND TRY_CAST(LLY AS DECIMAL(18,6)) IS NULL)
-        OR (MSFT IS NOT NULL AND TRY_CAST(MSFT AS DECIMAL(18,6)) IS NULL)
-        OR (NVDA IS NOT NULL AND TRY_CAST(NVDA AS DECIMAL(18,6)) IS NULL)
-        OR (TSLA IS NOT NULL AND TRY_CAST(TSLA AS DECIMAL(18,6)) IS NULL)
-        OR (XOM IS NOT NULL AND TRY_CAST(XOM AS DECIMAL(18,6)) IS NULL)
-        THEN 1 ELSE 0 END AS has_invalid_value,
-        CASE WHEN
-            AAPL < -1.0 OR AAPL > 1.0
-        OR AMZN < -1.0 OR AMZN > 1.0
-        OR JNJ < -1.0 OR JNJ > 1.0
-        OR JPM < -1.0 OR JPM > 1.0
-        OR KO < -1.0 OR KO > 1.0
-        OR LLY < -1.0 OR LLY > 1.0
-        OR MSFT < -1.0 OR MSFT > 1.0
-        OR NVDA < -1.0 OR NVDA > 1.0
-        OR TSLA < -1.0 OR TSLA > 1.0
-        OR XOM < -1.0 OR XOM > 1.0
-        THEN 1 ELSE 0 END AS has_outlier_value  
-        FROM corr_cleaned
-)
-MERGE silver.correlation_matrix AS tgt
-USING corr_flagged AS src
-    ON tgt.ticker = src.ticker
-WHEN MATCHED THEN
-    UPDATE SET
-        AAPL = src.AAPL,
-        AMZN = src.AMZN,
-        JNJ = src.JNJ,
-        JPM = src.JPM,
-        KO = src.KO,
-        LLY = src.LLY,
-        MSFT = src.MSFT,
-        NVDA = src.NVDA,
-        TSLA = src.TSLA,
-        XOM = src.XOM,
-        tgt.has_missing_value = src.has_missing_value,
-        tgt.has_invalid_value = src.has_invalid_value,
-        tgt.has_outlier_value = src.has_outlier_value
-WHEN NOT MATCHED THEN
-    INSERT (ticker, AAPL, AMZN, JNJ, JPM, KO, LLY, MSFT, NVDA, TSLA, XOM, has_missing_value, has_invalid_value, has_outlier_value)
-    VALUES (src.ticker, src.AAPL, src.AMZN, src.JNJ, src.JPM, src.KO, src.LLY, src.MSFT, src.NVDA, src.TSLA, src.XOM, src.has_missing_value, src.has_invalid_value, src.has_outlier_value)
-;
-GO
-
-SELECT
-    SUM(CAST(has_missing_value AS INT)) AS rows_missing,
-    SUM(CAST(has_invalid_value AS INT)) AS rows_invalid,
-    SUM(CAST(has_outlier_value AS INT)) AS rows_outlier
-FROM silver.correlation_matrix;
+FROM silver.monthly_risk
 GO
 
 
@@ -1039,4 +955,549 @@ SELECT
     SUM(CAST(has_invalid_value AS INT)) AS rows_invalid,
     SUM(CAST(has_outlier_value AS INT)) AS rows_outlier
 FROM silver.benchmark_prices;
+GO
+
+
+IF OBJECT_ID('silver.event_study', 'U') IS NULL
+CREATE TABLE silver.event_study (
+    [event_id] INT NOT NULL,
+    [ticker] NVARCHAR(10),
+    [event_type] NVARCHAR(25),
+    [reaction_date] DATE,
+    [ret_m1] DECIMAL(18,6),
+    [ret_d0] DECIMAL(18,6),
+    [ret_p1] DECIMAL(18,6),
+    [ret_p2] DECIMAL(18,6),
+    [volume_ratio_d0] DECIMAL(18,6),
+    [surprise_pct] DECIMAL(18,6),
+    [abn_d0] DECIMAL(18,6),
+    [car_m1_p1] DECIMAL(18,6),
+    has_missing_value BIT NOT NULL DEFAULT 0,
+    has_invalid_value BIT NOT NULL DEFAULT 0,
+    has_outlier_value BIT NOT NULL DEFAULT 0,
+    CONSTRAINT PK_silver_event_study PRIMARY KEY ([event_id])
+);
+GO
+
+WITH es_latest AS (
+    SELECT *,
+        ROW_NUMBER() OVER (
+            PARTITION BY TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([event_id])), '') AS FLOAT) AS INT)
+            ORDER BY bronze_id DESC
+        ) AS rn
+    FROM bronze.event_study
+    WHERE TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([event_id])), '') AS FLOAT) AS INT) IS NOT NULL
+),
+es_cleaned AS (
+    SELECT
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([event_id])), '') AS FLOAT) AS INT) AS [event_id],
+        NULLIF(LTRIM(RTRIM([event_id])), '') AS [raw_event_id],
+        LEFT(UPPER(NULLIF(LTRIM(RTRIM([ticker])), '')), 10) AS [ticker],
+        NULLIF(LTRIM(RTRIM([ticker])), '') AS [raw_ticker],
+        LEFT(NULLIF(LTRIM(RTRIM([event_type])), ''), 25) AS [event_type],
+        NULLIF(LTRIM(RTRIM([event_type])), '') AS [raw_event_type],
+        COALESCE(TRY_CAST(NULLIF(LTRIM(RTRIM([reaction_date])), '') AS DATE), TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([reaction_date])), '') AS DATETIMEOFFSET) AS DATE)) AS [reaction_date],
+        NULLIF(LTRIM(RTRIM([reaction_date])), '') AS [raw_reaction_date],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([ret_m1])), '') AS FLOAT) AS DECIMAL(18,6)) AS [ret_m1],
+        NULLIF(LTRIM(RTRIM([ret_m1])), '') AS [raw_ret_m1],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([ret_d0])), '') AS FLOAT) AS DECIMAL(18,6)) AS [ret_d0],
+        NULLIF(LTRIM(RTRIM([ret_d0])), '') AS [raw_ret_d0],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([ret_p1])), '') AS FLOAT) AS DECIMAL(18,6)) AS [ret_p1],
+        NULLIF(LTRIM(RTRIM([ret_p1])), '') AS [raw_ret_p1],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([ret_p2])), '') AS FLOAT) AS DECIMAL(18,6)) AS [ret_p2],
+        NULLIF(LTRIM(RTRIM([ret_p2])), '') AS [raw_ret_p2],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([volume_ratio_d0])), '') AS FLOAT) AS DECIMAL(18,6)) AS [volume_ratio_d0],
+        NULLIF(LTRIM(RTRIM([volume_ratio_d0])), '') AS [raw_volume_ratio_d0],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([surprise_pct])), '') AS FLOAT) AS DECIMAL(18,6)) AS [surprise_pct],
+        NULLIF(LTRIM(RTRIM([surprise_pct])), '') AS [raw_surprise_pct],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([abn_d0])), '') AS FLOAT) AS DECIMAL(18,6)) AS [abn_d0],
+        NULLIF(LTRIM(RTRIM([abn_d0])), '') AS [raw_abn_d0],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([car_m1_p1])), '') AS FLOAT) AS DECIMAL(18,6)) AS [car_m1_p1],
+        NULLIF(LTRIM(RTRIM([car_m1_p1])), '') AS [raw_car_m1_p1]
+    FROM es_latest
+    WHERE rn = 1
+),
+es_flagged AS (
+    SELECT
+        [event_id], [ticker], [event_type], [reaction_date], [ret_m1], [ret_d0], [ret_p1], [ret_p2], [volume_ratio_d0], [surprise_pct], [abn_d0], [car_m1_p1],
+        CASE WHEN [ticker] IS NULL
+            OR [event_type] IS NULL
+            OR [raw_reaction_date] IS NULL
+            OR [raw_ret_m1] IS NULL
+            OR [raw_ret_d0] IS NULL
+            OR [raw_ret_p1] IS NULL
+            OR [raw_ret_p2] IS NULL
+            OR [raw_volume_ratio_d0] IS NULL
+            OR [raw_abn_d0] IS NULL
+            OR [raw_car_m1_p1] IS NULL
+        THEN 1 ELSE 0 END AS has_missing_value,
+        CASE WHEN ([raw_event_id] IS NOT NULL AND [event_id] IS NULL)
+            OR LEN([raw_ticker]) > 10
+            OR LEN([raw_event_type]) > 25
+            OR ([raw_reaction_date] IS NOT NULL AND [reaction_date] IS NULL)
+            OR ([raw_ret_m1] IS NOT NULL AND [ret_m1] IS NULL)
+            OR ([raw_ret_d0] IS NOT NULL AND [ret_d0] IS NULL)
+            OR ([raw_ret_p1] IS NOT NULL AND [ret_p1] IS NULL)
+            OR ([raw_ret_p2] IS NOT NULL AND [ret_p2] IS NULL)
+            OR ([raw_volume_ratio_d0] IS NOT NULL AND [volume_ratio_d0] IS NULL)
+            OR ([raw_surprise_pct] IS NOT NULL AND [surprise_pct] IS NULL)
+            OR ([raw_abn_d0] IS NOT NULL AND [abn_d0] IS NULL)
+            OR ([raw_car_m1_p1] IS NOT NULL AND [car_m1_p1] IS NULL)
+        THEN 1 ELSE 0 END AS has_invalid_value,
+        CASE WHEN [ret_m1] < -1.0 OR [ret_m1] > 1.0 OR [ret_d0] < -1.0 OR [ret_d0] > 1.0 OR [ret_p1] < -1.0 OR [ret_p1] > 1.0 OR [ret_p2] < -1.0 OR [ret_p2] > 1.0
+        THEN 1 ELSE 0 END AS has_outlier_value
+    FROM es_cleaned
+)
+MERGE silver.event_study AS tgt
+USING es_flagged AS src
+    ON tgt.[event_id] = src.[event_id]
+WHEN MATCHED THEN
+    UPDATE SET
+        tgt.[ticker] = src.[ticker],
+        tgt.[event_type] = src.[event_type],
+        tgt.[reaction_date] = src.[reaction_date],
+        tgt.[ret_m1] = src.[ret_m1],
+        tgt.[ret_d0] = src.[ret_d0],
+        tgt.[ret_p1] = src.[ret_p1],
+        tgt.[ret_p2] = src.[ret_p2],
+        tgt.[volume_ratio_d0] = src.[volume_ratio_d0],
+        tgt.[surprise_pct] = src.[surprise_pct],
+        tgt.[abn_d0] = src.[abn_d0],
+        tgt.[car_m1_p1] = src.[car_m1_p1],
+        tgt.has_missing_value = src.has_missing_value,
+        tgt.has_invalid_value = src.has_invalid_value,
+        tgt.has_outlier_value = src.has_outlier_value
+WHEN NOT MATCHED THEN
+    INSERT ([event_id], [ticker], [event_type], [reaction_date], [ret_m1], [ret_d0], [ret_p1], [ret_p2], [volume_ratio_d0], [surprise_pct], [abn_d0], [car_m1_p1], has_missing_value, has_invalid_value, has_outlier_value)
+    VALUES (src.[event_id], src.[ticker], src.[event_type], src.[reaction_date], src.[ret_m1], src.[ret_d0], src.[ret_p1], src.[ret_p2], src.[volume_ratio_d0], src.[surprise_pct], src.[abn_d0], src.[car_m1_p1], src.has_missing_value, src.has_invalid_value, src.has_outlier_value)
+;   -- the semicolon that ends the MERGE statement
+GO
+
+SELECT
+    'event_study' AS silver_table,
+    COUNT(*) AS total_rows,
+    SUM(CAST(has_missing_value AS INT)) AS rows_missing,
+    SUM(CAST(has_invalid_value AS INT)) AS rows_invalid,
+    SUM(CAST(has_outlier_value AS INT)) AS rows_outlier
+FROM silver.event_study
+GO
+
+-- =====================  silver.risk_daily  (from bronze.risk_daily)  =====================
+IF OBJECT_ID('silver.risk_daily', 'U') IS NULL
+CREATE TABLE silver.risk_daily (
+    [ticker] NVARCHAR(10) NOT NULL,
+    [date] DATE NOT NULL,
+    [vol_20d_ann] DECIMAL(18,6),
+    [vol_63d_ann] DECIMAL(18,6),
+    [running_peak] DECIMAL(18,6),
+    [drawdown] DECIMAL(18,6),
+    has_missing_value BIT NOT NULL DEFAULT 0,
+    has_invalid_value BIT NOT NULL DEFAULT 0,
+    has_outlier_value BIT NOT NULL DEFAULT 0,
+    CONSTRAINT PK_silver_risk_daily PRIMARY KEY ([ticker], [date])
+);
+GO
+
+WITH rd_latest AS (
+    SELECT *,
+        ROW_NUMBER() OVER (
+            PARTITION BY LEFT(UPPER(NULLIF(LTRIM(RTRIM([ticker])), '')), 10), COALESCE(TRY_CAST(NULLIF(LTRIM(RTRIM([date])), '') AS DATE), TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([date])), '') AS DATETIMEOFFSET) AS DATE))
+            ORDER BY bronze_id DESC
+        ) AS rn
+    FROM bronze.risk_daily
+    WHERE LEFT(UPPER(NULLIF(LTRIM(RTRIM([ticker])), '')), 10) IS NOT NULL
+      AND COALESCE(TRY_CAST(NULLIF(LTRIM(RTRIM([date])), '') AS DATE), TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([date])), '') AS DATETIMEOFFSET) AS DATE)) IS NOT NULL
+),
+rd_cleaned AS (
+    SELECT
+        LEFT(UPPER(NULLIF(LTRIM(RTRIM([ticker])), '')), 10) AS [ticker],
+        NULLIF(LTRIM(RTRIM([ticker])), '') AS [raw_ticker],
+        COALESCE(TRY_CAST(NULLIF(LTRIM(RTRIM([date])), '') AS DATE), TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([date])), '') AS DATETIMEOFFSET) AS DATE)) AS [date],
+        NULLIF(LTRIM(RTRIM([date])), '') AS [raw_date],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([vol_20d_ann])), '') AS FLOAT) AS DECIMAL(18,6)) AS [vol_20d_ann],
+        NULLIF(LTRIM(RTRIM([vol_20d_ann])), '') AS [raw_vol_20d_ann],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([vol_63d_ann])), '') AS FLOAT) AS DECIMAL(18,6)) AS [vol_63d_ann],
+        NULLIF(LTRIM(RTRIM([vol_63d_ann])), '') AS [raw_vol_63d_ann],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([running_peak])), '') AS FLOAT) AS DECIMAL(18,6)) AS [running_peak],
+        NULLIF(LTRIM(RTRIM([running_peak])), '') AS [raw_running_peak],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([drawdown])), '') AS FLOAT) AS DECIMAL(18,6)) AS [drawdown],
+        NULLIF(LTRIM(RTRIM([drawdown])), '') AS [raw_drawdown]
+    FROM rd_latest
+    WHERE rn = 1
+),
+rd_flagged AS (
+    SELECT
+        [ticker], [date], [vol_20d_ann], [vol_63d_ann], [running_peak], [drawdown],
+        CASE WHEN [raw_vol_20d_ann] IS NULL
+            OR [raw_vol_63d_ann] IS NULL
+            OR [raw_running_peak] IS NULL
+            OR [raw_drawdown] IS NULL
+        THEN 1 ELSE 0 END AS has_missing_value,
+        CASE WHEN LEN([raw_ticker]) > 10
+            OR ([raw_date] IS NOT NULL AND [date] IS NULL)
+            OR ([raw_vol_20d_ann] IS NOT NULL AND [vol_20d_ann] IS NULL)
+            OR ([raw_vol_63d_ann] IS NOT NULL AND [vol_63d_ann] IS NULL)
+            OR ([raw_running_peak] IS NOT NULL AND [running_peak] IS NULL)
+            OR ([raw_drawdown] IS NOT NULL AND [drawdown] IS NULL)
+        THEN 1 ELSE 0 END AS has_invalid_value,
+        CASE WHEN [vol_20d_ann] < 0 OR [vol_20d_ann] > 1 OR [vol_63d_ann] < 0 OR [vol_63d_ann] > 1 OR [drawdown] < -1.0 OR [drawdown] > 0
+        THEN 1 ELSE 0 END AS has_outlier_value
+    FROM rd_cleaned
+)
+MERGE silver.risk_daily AS tgt
+USING rd_flagged AS src
+    ON tgt.[ticker] = src.[ticker] AND tgt.[date] = src.[date]
+WHEN MATCHED THEN
+    UPDATE SET
+        tgt.[vol_20d_ann] = src.[vol_20d_ann],
+        tgt.[vol_63d_ann] = src.[vol_63d_ann],
+        tgt.[running_peak] = src.[running_peak],
+        tgt.[drawdown] = src.[drawdown],
+        tgt.has_missing_value = src.has_missing_value,
+        tgt.has_invalid_value = src.has_invalid_value,
+        tgt.has_outlier_value = src.has_outlier_value
+WHEN NOT MATCHED THEN
+    INSERT ([ticker], [date], [vol_20d_ann], [vol_63d_ann], [running_peak], [drawdown], has_missing_value, has_invalid_value, has_outlier_value)
+    VALUES (src.[ticker], src.[date], src.[vol_20d_ann], src.[vol_63d_ann], src.[running_peak], src.[drawdown], src.has_missing_value, src.has_invalid_value, src.has_outlier_value)
+;   -- the semicolon that ends the MERGE statement
+GO
+
+SELECT
+    'risk_daily' AS silver_table,
+    COUNT(*) AS total_rows,
+    SUM(CAST(has_missing_value AS INT)) AS rows_missing,
+    SUM(CAST(has_invalid_value AS INT)) AS rows_invalid,
+    SUM(CAST(has_outlier_value AS INT)) AS rows_outlier
+FROM silver.risk_daily
+GO
+
+-- =====================  silver.correlation_pairs  (from bronze.correlation_pairs)  =====================
+IF OBJECT_ID('silver.correlation_pairs', 'U') IS NULL
+CREATE TABLE silver.correlation_pairs (
+    [ticker_a] NVARCHAR(10) NOT NULL,
+    [ticker_b] NVARCHAR(10) NOT NULL,
+    [window_type] NVARCHAR(15) NOT NULL,
+    [as_of_date] DATE NOT NULL,
+    [correlation] DECIMAL(18,6),
+    has_missing_value BIT NOT NULL DEFAULT 0,
+    has_invalid_value BIT NOT NULL DEFAULT 0,
+    has_outlier_value BIT NOT NULL DEFAULT 0,
+    CONSTRAINT PK_silver_correlation_pairs PRIMARY KEY ([ticker_a], [ticker_b], [window_type], [as_of_date])
+);
+GO
+
+WITH cp_latest AS (
+    SELECT *,
+        ROW_NUMBER() OVER (
+            PARTITION BY LEFT(UPPER(NULLIF(LTRIM(RTRIM([ticker_a])), '')), 10), LEFT(UPPER(NULLIF(LTRIM(RTRIM([ticker_b])), '')), 10), LEFT(NULLIF(LTRIM(RTRIM([window_type])), ''), 15), COALESCE(TRY_CAST(NULLIF(LTRIM(RTRIM([as_of_date])), '') AS DATE), TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([as_of_date])), '') AS DATETIMEOFFSET) AS DATE))
+            ORDER BY bronze_id DESC
+        ) AS rn
+    FROM bronze.correlation_pairs
+    WHERE LEFT(UPPER(NULLIF(LTRIM(RTRIM([ticker_a])), '')), 10) IS NOT NULL
+      AND LEFT(UPPER(NULLIF(LTRIM(RTRIM([ticker_b])), '')), 10) IS NOT NULL
+      AND LEFT(NULLIF(LTRIM(RTRIM([window_type])), ''), 15) IS NOT NULL
+      AND COALESCE(TRY_CAST(NULLIF(LTRIM(RTRIM([as_of_date])), '') AS DATE), TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([as_of_date])), '') AS DATETIMEOFFSET) AS DATE)) IS NOT NULL
+),
+cp_cleaned AS (
+    SELECT
+        LEFT(UPPER(NULLIF(LTRIM(RTRIM([ticker_a])), '')), 10) AS [ticker_a],
+        NULLIF(LTRIM(RTRIM([ticker_a])), '') AS [raw_ticker_a],
+        LEFT(UPPER(NULLIF(LTRIM(RTRIM([ticker_b])), '')), 10) AS [ticker_b],
+        NULLIF(LTRIM(RTRIM([ticker_b])), '') AS [raw_ticker_b],
+        LEFT(NULLIF(LTRIM(RTRIM([window_type])), ''), 15) AS [window_type],
+        NULLIF(LTRIM(RTRIM([window_type])), '') AS [raw_window_type],
+        COALESCE(TRY_CAST(NULLIF(LTRIM(RTRIM([as_of_date])), '') AS DATE), TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([as_of_date])), '') AS DATETIMEOFFSET) AS DATE)) AS [as_of_date],
+        NULLIF(LTRIM(RTRIM([as_of_date])), '') AS [raw_as_of_date],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([correlation])), '') AS FLOAT) AS DECIMAL(18,6)) AS [correlation],
+        NULLIF(LTRIM(RTRIM([correlation])), '') AS [raw_correlation]
+    FROM cp_latest
+    WHERE rn = 1
+),
+cp_flagged AS (
+    SELECT
+        [ticker_a], [ticker_b], [window_type], [as_of_date], [correlation],
+        CASE WHEN [raw_correlation] IS NULL
+        THEN 1 ELSE 0 END AS has_missing_value,
+        CASE WHEN LEN([raw_ticker_a]) > 10
+            OR LEN([raw_ticker_b]) > 10
+            OR LEN([raw_window_type]) > 15
+            OR ([raw_as_of_date] IS NOT NULL AND [as_of_date] IS NULL)
+            OR ([raw_correlation] IS NOT NULL AND [correlation] IS NULL)
+        THEN 1 ELSE 0 END AS has_invalid_value,
+        CASE WHEN [correlation] < -1.0 OR [correlation] > 1.0
+        THEN 1 ELSE 0 END AS has_outlier_value
+    FROM cp_cleaned
+)
+MERGE silver.correlation_pairs AS tgt
+USING cp_flagged AS src
+    ON tgt.[ticker_a] = src.[ticker_a] AND tgt.[ticker_b] = src.[ticker_b] AND tgt.[window_type] = src.[window_type] AND tgt.[as_of_date] = src.[as_of_date]
+WHEN MATCHED THEN
+    UPDATE SET
+        tgt.[correlation] = src.[correlation],
+        tgt.has_missing_value = src.has_missing_value,
+        tgt.has_invalid_value = src.has_invalid_value,
+        tgt.has_outlier_value = src.has_outlier_value
+WHEN NOT MATCHED THEN
+    INSERT ([ticker_a], [ticker_b], [window_type], [as_of_date], [correlation], has_missing_value, has_invalid_value, has_outlier_value)
+    VALUES (src.[ticker_a], src.[ticker_b], src.[window_type], src.[as_of_date], src.[correlation], src.has_missing_value, src.has_invalid_value, src.has_outlier_value)
+;   -- the semicolon that ends the MERGE statement
+GO
+
+SELECT
+    'correlation_pairs' AS silver_table,
+    COUNT(*) AS total_rows,
+    SUM(CAST(has_missing_value AS INT)) AS rows_missing,
+    SUM(CAST(has_invalid_value AS INT)) AS rows_invalid,
+    SUM(CAST(has_outlier_value AS INT)) AS rows_outlier
+FROM silver.correlation_pairs
+GO
+
+-- =====================  silver.portfolio_daily  (from bronze.portfolio_daily)  =====================
+IF OBJECT_ID('silver.portfolio_daily', 'U') IS NULL
+CREATE TABLE silver.portfolio_daily (
+    [portfolio_id] INT NOT NULL,
+    [date] DATE NOT NULL,
+    [daily_return] DECIMAL(18,6),
+    [value_index] DECIMAL(18,6),
+    [drawdown] DECIMAL(18,6),
+    has_missing_value BIT NOT NULL DEFAULT 0,
+    has_invalid_value BIT NOT NULL DEFAULT 0,
+    has_outlier_value BIT NOT NULL DEFAULT 0,
+    CONSTRAINT PK_silver_portfolio_daily PRIMARY KEY ([portfolio_id], [date])
+);
+GO
+
+WITH pd_latest AS (
+    SELECT *,
+        ROW_NUMBER() OVER (
+            PARTITION BY TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([portfolio_id])), '') AS FLOAT) AS INT), COALESCE(TRY_CAST(NULLIF(LTRIM(RTRIM([date])), '') AS DATE), TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([date])), '') AS DATETIMEOFFSET) AS DATE))
+            ORDER BY bronze_id DESC
+        ) AS rn
+    FROM bronze.portfolio_daily
+    WHERE TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([portfolio_id])), '') AS FLOAT) AS INT) IS NOT NULL
+      AND COALESCE(TRY_CAST(NULLIF(LTRIM(RTRIM([date])), '') AS DATE), TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([date])), '') AS DATETIMEOFFSET) AS DATE)) IS NOT NULL
+),
+pd_cleaned AS (
+    SELECT
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([portfolio_id])), '') AS FLOAT) AS INT) AS [portfolio_id],
+        NULLIF(LTRIM(RTRIM([portfolio_id])), '') AS [raw_portfolio_id],
+        COALESCE(TRY_CAST(NULLIF(LTRIM(RTRIM([date])), '') AS DATE), TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([date])), '') AS DATETIMEOFFSET) AS DATE)) AS [date],
+        NULLIF(LTRIM(RTRIM([date])), '') AS [raw_date],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([daily_return])), '') AS FLOAT) AS DECIMAL(18,6)) AS [daily_return],
+        NULLIF(LTRIM(RTRIM([daily_return])), '') AS [raw_daily_return],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([value_index])), '') AS FLOAT) AS DECIMAL(18,6)) AS [value_index],
+        NULLIF(LTRIM(RTRIM([value_index])), '') AS [raw_value_index],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([drawdown])), '') AS FLOAT) AS DECIMAL(18,6)) AS [drawdown],
+        NULLIF(LTRIM(RTRIM([drawdown])), '') AS [raw_drawdown]
+    FROM pd_latest
+    WHERE rn = 1
+),
+pd_flagged AS (
+    SELECT
+        [portfolio_id], [date], [daily_return], [value_index], [drawdown],
+        CASE WHEN [raw_daily_return] IS NULL
+            OR [raw_value_index] IS NULL
+            OR [raw_drawdown] IS NULL
+        THEN 1 ELSE 0 END AS has_missing_value,
+        CASE WHEN ([raw_portfolio_id] IS NOT NULL AND [portfolio_id] IS NULL)
+            OR ([raw_date] IS NOT NULL AND [date] IS NULL)
+            OR ([raw_daily_return] IS NOT NULL AND [daily_return] IS NULL)
+            OR ([raw_value_index] IS NOT NULL AND [value_index] IS NULL)
+            OR ([raw_drawdown] IS NOT NULL AND [drawdown] IS NULL)
+        THEN 1 ELSE 0 END AS has_invalid_value,
+        CASE WHEN [daily_return] < -1.0 OR [daily_return] > 1.0 OR [value_index] < 0 OR [value_index] > 1000000 OR [drawdown] < -1.0 OR [drawdown] > 0
+        THEN 1 ELSE 0 END AS has_outlier_value
+    FROM pd_cleaned
+)
+MERGE silver.portfolio_daily AS tgt
+USING pd_flagged AS src
+    ON tgt.[portfolio_id] = src.[portfolio_id] AND tgt.[date] = src.[date]
+WHEN MATCHED THEN
+    UPDATE SET
+        tgt.[daily_return] = src.[daily_return],
+        tgt.[value_index] = src.[value_index],
+        tgt.[drawdown] = src.[drawdown],
+        tgt.has_missing_value = src.has_missing_value,
+        tgt.has_invalid_value = src.has_invalid_value,
+        tgt.has_outlier_value = src.has_outlier_value
+WHEN NOT MATCHED THEN
+    INSERT ([portfolio_id], [date], [daily_return], [value_index], [drawdown], has_missing_value, has_invalid_value, has_outlier_value)
+    VALUES (src.[portfolio_id], src.[date], src.[daily_return], src.[value_index], src.[drawdown], src.has_missing_value, src.has_invalid_value, src.has_outlier_value)
+;   -- the semicolon that ends the MERGE statement
+GO
+
+SELECT
+    'portfolio_daily' AS silver_table,
+    COUNT(*) AS total_rows,
+    SUM(CAST(has_missing_value AS INT)) AS rows_missing,
+    SUM(CAST(has_invalid_value AS INT)) AS rows_invalid,
+    SUM(CAST(has_outlier_value AS INT)) AS rows_outlier
+FROM silver.portfolio_daily
+GO
+
+-- =====================  silver.portfolio_metrics  (from bronze.portfolio_metrics)  =====================
+IF OBJECT_ID('silver.portfolio_metrics', 'U') IS NULL
+CREATE TABLE silver.portfolio_metrics (
+    [portfolio_id] INT NOT NULL,
+    [portfolio_name] NVARCHAR(30),
+    [ann_return] DECIMAL(18,6),
+    [ann_vol] DECIMAL(18,6),
+    [sharpe] DECIMAL(18,6),
+    [max_drawdown] DECIMAL(18,6),
+    [var_95_hist] DECIMAL(18,6),
+    has_missing_value BIT NOT NULL DEFAULT 0,
+    has_invalid_value BIT NOT NULL DEFAULT 0,
+    has_outlier_value BIT NOT NULL DEFAULT 0,
+    CONSTRAINT PK_silver_portfolio_metrics PRIMARY KEY ([portfolio_id])
+);
+GO
+
+WITH pm_latest AS (
+    SELECT *,
+        ROW_NUMBER() OVER (
+            PARTITION BY TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([portfolio_id])), '') AS FLOAT) AS INT)
+            ORDER BY bronze_id DESC
+        ) AS rn
+    FROM bronze.portfolio_metrics
+    WHERE TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([portfolio_id])), '') AS FLOAT) AS INT) IS NOT NULL
+),
+pm_cleaned AS (
+    SELECT
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([portfolio_id])), '') AS FLOAT) AS INT) AS [portfolio_id],
+        NULLIF(LTRIM(RTRIM([portfolio_id])), '') AS [raw_portfolio_id],
+        LEFT(NULLIF(LTRIM(RTRIM([portfolio_name])), ''), 30) AS [portfolio_name],
+        NULLIF(LTRIM(RTRIM([portfolio_name])), '') AS [raw_portfolio_name],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([ann_return])), '') AS FLOAT) AS DECIMAL(18,6)) AS [ann_return],
+        NULLIF(LTRIM(RTRIM([ann_return])), '') AS [raw_ann_return],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([ann_vol])), '') AS FLOAT) AS DECIMAL(18,6)) AS [ann_vol],
+        NULLIF(LTRIM(RTRIM([ann_vol])), '') AS [raw_ann_vol],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([sharpe])), '') AS FLOAT) AS DECIMAL(18,6)) AS [sharpe],
+        NULLIF(LTRIM(RTRIM([sharpe])), '') AS [raw_sharpe],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([max_drawdown])), '') AS FLOAT) AS DECIMAL(18,6)) AS [max_drawdown],
+        NULLIF(LTRIM(RTRIM([max_drawdown])), '') AS [raw_max_drawdown],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([var_95_hist])), '') AS FLOAT) AS DECIMAL(18,6)) AS [var_95_hist],
+        NULLIF(LTRIM(RTRIM([var_95_hist])), '') AS [raw_var_95_hist]
+    FROM pm_latest
+    WHERE rn = 1
+),
+pm_flagged AS (
+    SELECT
+        [portfolio_id], [portfolio_name], [ann_return], [ann_vol], [sharpe], [max_drawdown], [var_95_hist],
+        CASE WHEN [portfolio_name] IS NULL
+            OR [raw_ann_return] IS NULL
+            OR [raw_ann_vol] IS NULL
+            OR [raw_sharpe] IS NULL
+            OR [raw_max_drawdown] IS NULL
+            OR [raw_var_95_hist] IS NULL
+        THEN 1 ELSE 0 END AS has_missing_value,
+        CASE WHEN ([raw_portfolio_id] IS NOT NULL AND [portfolio_id] IS NULL)
+            OR LEN([raw_portfolio_name]) > 30
+            OR ([raw_ann_return] IS NOT NULL AND [ann_return] IS NULL)
+            OR ([raw_ann_vol] IS NOT NULL AND [ann_vol] IS NULL)
+            OR ([raw_sharpe] IS NOT NULL AND [sharpe] IS NULL)
+            OR ([raw_max_drawdown] IS NOT NULL AND [max_drawdown] IS NULL)
+            OR ([raw_var_95_hist] IS NOT NULL AND [var_95_hist] IS NULL)
+        THEN 1 ELSE 0 END AS has_invalid_value,
+        CASE WHEN [ann_return] < -1.0 OR [ann_return] > 1.0 OR [ann_vol] < 0 OR [ann_vol] > 1.0 OR [sharpe] < -10.0 OR [sharpe] > 10.0 OR [max_drawdown] < -1.0 OR [max_drawdown] > 0 OR [var_95_hist] < -1.0 OR [var_95_hist] > 1.0
+        THEN 1 ELSE 0 END AS has_outlier_value
+    FROM pm_cleaned
+)
+MERGE silver.portfolio_metrics AS tgt
+USING pm_flagged AS src
+    ON tgt.[portfolio_id] = src.[portfolio_id]
+WHEN MATCHED THEN
+    UPDATE SET
+        tgt.[portfolio_name] = src.[portfolio_name],
+        tgt.[ann_return] = src.[ann_return],
+        tgt.[ann_vol] = src.[ann_vol],
+        tgt.[sharpe] = src.[sharpe],
+        tgt.[max_drawdown] = src.[max_drawdown],
+        tgt.[var_95_hist] = src.[var_95_hist],
+        tgt.has_missing_value = src.has_missing_value,
+        tgt.has_invalid_value = src.has_invalid_value,
+        tgt.has_outlier_value = src.has_outlier_value
+WHEN NOT MATCHED THEN
+    INSERT ([portfolio_id], [portfolio_name], [ann_return], [ann_vol], [sharpe], [max_drawdown], [var_95_hist], has_missing_value, has_invalid_value, has_outlier_value)
+    VALUES (src.[portfolio_id], src.[portfolio_name], src.[ann_return], src.[ann_vol], src.[sharpe], src.[max_drawdown], src.[var_95_hist], src.has_missing_value, src.has_invalid_value, src.has_outlier_value)
+;   -- the semicolon that ends the MERGE statement
+GO
+
+SELECT
+    'portfolio_metrics' AS silver_table,
+    COUNT(*) AS total_rows,
+    SUM(CAST(has_missing_value AS INT)) AS rows_missing,
+    SUM(CAST(has_invalid_value AS INT)) AS rows_invalid,
+    SUM(CAST(has_outlier_value AS INT)) AS rows_outlier
+FROM silver.portfolio_metrics
+GO
+
+-- =====================  silver.portfolio_weights  (from bronze.portfolio_weights)  =====================
+IF OBJECT_ID('silver.portfolio_weights', 'U') IS NULL
+CREATE TABLE silver.portfolio_weights (
+    [portfolio_id] INT NOT NULL,
+    [ticker] NVARCHAR(10) NOT NULL,
+    [weight] DECIMAL(18,6),
+    has_missing_value BIT NOT NULL DEFAULT 0,
+    has_invalid_value BIT NOT NULL DEFAULT 0,
+    has_outlier_value BIT NOT NULL DEFAULT 0,
+    CONSTRAINT PK_silver_portfolio_weights PRIMARY KEY ([portfolio_id], [ticker])
+);
+GO
+
+WITH pw_latest AS (
+    SELECT *,
+        ROW_NUMBER() OVER (
+            PARTITION BY TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([portfolio_id])), '') AS FLOAT) AS INT), LEFT(UPPER(NULLIF(LTRIM(RTRIM([ticker])), '')), 10)
+            ORDER BY bronze_id DESC
+        ) AS rn
+    FROM bronze.portfolio_weights
+    WHERE TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([portfolio_id])), '') AS FLOAT) AS INT) IS NOT NULL
+      AND LEFT(UPPER(NULLIF(LTRIM(RTRIM([ticker])), '')), 10) IS NOT NULL
+),
+pw_cleaned AS (
+    SELECT
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([portfolio_id])), '') AS FLOAT) AS INT) AS [portfolio_id],
+        NULLIF(LTRIM(RTRIM([portfolio_id])), '') AS [raw_portfolio_id],
+        LEFT(UPPER(NULLIF(LTRIM(RTRIM([ticker])), '')), 10) AS [ticker],
+        NULLIF(LTRIM(RTRIM([ticker])), '') AS [raw_ticker],
+        TRY_CAST(TRY_CAST(NULLIF(LTRIM(RTRIM([weight])), '') AS FLOAT) AS DECIMAL(18,6)) AS [weight],
+        NULLIF(LTRIM(RTRIM([weight])), '') AS [raw_weight]
+    FROM pw_latest
+    WHERE rn = 1
+),
+pw_flagged AS (
+    SELECT
+        [portfolio_id], [ticker], [weight],
+        CASE WHEN [raw_weight] IS NULL
+        THEN 1 ELSE 0 END AS has_missing_value,
+        CASE WHEN ([raw_portfolio_id] IS NOT NULL AND [portfolio_id] IS NULL)
+            OR LEN([raw_ticker]) > 10
+            OR ([raw_weight] IS NOT NULL AND [weight] IS NULL)
+        THEN 1 ELSE 0 END AS has_invalid_value,
+        CASE WHEN [weight] < 0 OR [weight] > 1.0
+        THEN 1 ELSE 0 END AS has_outlier_value
+    FROM pw_cleaned
+)
+MERGE silver.portfolio_weights AS tgt
+USING pw_flagged AS src
+    ON tgt.[portfolio_id] = src.[portfolio_id] AND tgt.[ticker] = src.[ticker]
+WHEN MATCHED THEN
+    UPDATE SET
+        tgt.[weight] = src.[weight],
+        tgt.has_missing_value = src.has_missing_value,
+        tgt.has_invalid_value = src.has_invalid_value,
+        tgt.has_outlier_value = src.has_outlier_value
+WHEN NOT MATCHED THEN
+    INSERT ([portfolio_id], [ticker], [weight], has_missing_value, has_invalid_value, has_outlier_value)
+    VALUES (src.[portfolio_id], src.[ticker], src.[weight], src.has_missing_value, src.has_invalid_value, src.has_outlier_value)
+;   -- the semicolon that ends the MERGE statement
+GO
+
+SELECT
+    'portfolio_weights' AS silver_table,
+    COUNT(*) AS total_rows,
+    SUM(CAST(has_missing_value AS INT)) AS rows_missing,
+    SUM(CAST(has_invalid_value AS INT)) AS rows_invalid,
+    SUM(CAST(has_outlier_value AS INT)) AS rows_outlier
+FROM silver.portfolio_weights
 GO

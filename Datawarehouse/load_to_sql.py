@@ -38,11 +38,17 @@ JOBS = [
     ("companies",                "companies.csv"),
     ("events",                    "events_clean.csv"),
     ("fundamentals",                    "fundamentals_clean.csv"),
-    ("monthly_risk",                    "risk_monthly.csv"),
     ("market_features",                    "market_features.csv"),
-    ("risk_metrics",                    "risk_metrics.csv"),
-    ("correlation_matrix",                    "correlation_matrix.csv"),
     ("benchmark_prices",                    "benchmark_prices.csv"),
+    ("event_study",                    "event_study.csv"),
+    ("risk_metrics",                    "risk_metrics.csv"),
+    ("monthly_risk",                    "risk_monthly.csv"),
+    ("risk_daily",                    "risk_daily.csv"),
+    ("correlation_pairs",                    "correlation_pairs.csv"),
+    ("portfolio_daily",                    "portfolio_daily.csv"),
+    ("portfolio_metrics",                    "portfolio_metrics.csv"),
+    ("portfolio_weights",                    "portfolio_weights.csv"),
+
 
 
 ]
