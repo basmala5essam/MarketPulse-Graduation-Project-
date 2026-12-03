@@ -65,9 +65,29 @@
       "type": "RegisteredResources",
       "items": [
         {
+          "name": "Gemini_Generated_Image_rcymh0r34191262630914776.jpeg",
+          "path": "Gemini_Generated_Image_rcymh0r34191262630914776.jpeg",
+          "type": "Image"
+        },
+        {
+          "name": "Gemini_Generated_Image_rcymh0r4361955916810776.jpeg",
+          "path": "Gemini_Generated_Image_rcymh0r4361955916810776.jpeg",
+          "type": "Image"
+        },
+        {
+          "name": "Gemini_Generated_Image_rcymh0r9978352887159697.jpeg",
+          "path": "Gemini_Generated_Image_rcymh0r9978352887159697.jpeg",
+          "type": "Image"
+        },
+        {
           "name": "MarketPulse3720007688751579.json",
           "path": "MarketPulse3720007688751579.json",
           "type": "CustomTheme"
+        },
+        {
+          "name": "WhatsApp_Image_2026-12-03_at_59766264430204789.jpeg",
+          "path": "WhatsApp_Image_2026-12-03_at_59766264430204789.jpeg",
+          "type": "Image"
         }
       ]
     }
