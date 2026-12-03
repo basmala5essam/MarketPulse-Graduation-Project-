@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
   "themeCollection": {
     "baseTheme": {
       "name": "Fluent2-CY26SU08",
@@ -11,12 +11,9 @@
       "type": "SharedResources"
     },
     "customTheme": {
-      "name": "MarketPulse33338734985788177.json",
-      "reportVersionAtImport": {
-        "visual": "2.13.0",
       "name": "MarketPulse3720007688751579.json",
       "reportVersionAtImport": {
-        "visual": "2.15.0",
+        "visual": "2.13.0",
         "report": "3.4.0",
         "page": "2.3.1"
       },
@@ -68,8 +65,6 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "MarketPulse33338734985788177.json",
-          "path": "MarketPulse33338734985788177.json",
           "name": "MarketPulse3720007688751579.json",
           "path": "MarketPulse3720007688751579.json",
           "type": "CustomTheme"
@@ -87,6 +82,5 @@
     "queryLimitOption": "None",
     "customMemoryLimit": "1048576",
     "customTimeoutLimit": "225"
-  },
-  "linguisticSchemaSyncVersion": 2
+  }
 }
