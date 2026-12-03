@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "43fee920b1505529ea0f",
   "position": {
     "x": 1550.8457024508114,
@@ -27,8 +27,9 @@
                 }
               },
               "queryRef": "gold dim_date.date",
-              "nativeQueryRef": "date",
-              "active": true
+              "nativeQueryRef": "Date",
+              "active": true,
+              "displayName": "Date"
             }
           ]
         }

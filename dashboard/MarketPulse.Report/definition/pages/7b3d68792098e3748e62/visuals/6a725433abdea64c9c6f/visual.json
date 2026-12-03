@@ -1,9 +1,9 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "6a725433abdea64c9c6f",
   "position": {
-    "x": 996.85082739461291,
-    "y": 13.358135040463825,
+    "x": 979.02657415892133,
+    "y": 32.573897106951172,
     "z": 5000,
     "height": 80.148810242782943,
     "width": 156.95808672544993,
@@ -27,8 +27,9 @@
                 }
               },
               "queryRef": "gold dim_company.ticker",
-              "nativeQueryRef": "ticker",
-              "active": true
+              "nativeQueryRef": "Ticker",
+              "active": true,
+              "displayName": "Ticker"
             }
           ]
         }
@@ -156,7 +157,7 @@
             "textSize": {
               "expr": {
                 "Literal": {
-                  "Value": "20D"
+                  "Value": "15D"
                 }
               }
             }
