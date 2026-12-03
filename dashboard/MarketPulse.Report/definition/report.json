@@ -11,9 +11,9 @@
       "type": "SharedResources"
     },
     "customTheme": {
-      "name": "MarketPulse9879782809023646.json",
+      "name": "MarketPulse3720007688751579.json",
       "reportVersionAtImport": {
-        "visual": "2.12.0",
+        "visual": "2.13.0",
         "report": "3.4.0",
         "page": "2.3.1"
       },
@@ -65,13 +65,8 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "Gemini_Generated_Image_rcymh0r7197402527776845.jpeg",
-          "path": "Gemini_Generated_Image_rcymh0r7197402527776845.jpeg",
-          "type": "Image"
-        },
-        {
-          "name": "MarketPulse9879782809023646.json",
-          "path": "MarketPulse9879782809023646.json",
+          "name": "MarketPulse3720007688751579.json",
+          "path": "MarketPulse3720007688751579.json",
           "type": "CustomTheme"
         }
       ]

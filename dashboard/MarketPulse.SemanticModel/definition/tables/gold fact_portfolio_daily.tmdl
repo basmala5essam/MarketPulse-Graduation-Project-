@@ -21,13 +21,12 @@ table 'gold fact_portfolio_daily'
 
 	column daily_return
 		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
 		lineageTag: c44d1056-40a6-40ab-8ecb-4e1061d1c4a7
 		summarizeBy: sum
 		sourceColumn: daily_return
 
 		annotation SummarizationSetBy = Automatic
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column value_index
 		dataType: double
