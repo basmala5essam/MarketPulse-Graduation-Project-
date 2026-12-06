@@ -1,0 +1,33 @@
+{
+  "target": "target_vol_5d",
+  "feature_columns": [
+    "return",
+    "return_5d",
+    "return_20d",
+    "vol_20d_ann",
+    "vol_63d_ann",
+    "drawdown",
+    "volume_change",
+    "volume_ratio",
+    "spy_return",
+    "spy_vol_20d_ann",
+    "has_news",
+    "news_count",
+    "avg_sentiment",
+    "negative_news_share",
+    "positive_news_share",
+    "event_count",
+    "earnings_flag",
+    "8k_flag"
+  ],
+  "trained_on_rows": 12490,
+  "trained_through_date": "2025-12-22",
+  "risk_thresholds_from_training_target": {
+    "low_below": 0.1761314230215505,
+    "high_at_or_above": 0.31070156244895797
+  },
+  "random_seed": 42,
+  "scikit_learn_version": "1.9.1",
+  "created_at": "2026-12-06T16:11:02",
+  "note": "Forecasts are as of the latest dataset date, not live."
+}
