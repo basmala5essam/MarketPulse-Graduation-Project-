@@ -1,0 +1,72 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "f11b4c28756f353be887",
+  "position": {
+    "x": 355.50155333103214,
+    "y": 577.39178460476353,
+    "z": 7000,
+    "height": 489.11287538833278,
+    "width": 498.65654124956853,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold fact_events"
+                    }
+                  },
+                  "Property": "surprise_pct"
+                }
+              },
+              "queryRef": "Sum(gold fact_events.surprise_pct)",
+              "nativeQueryRef": "surprise_pct",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold fact_events"
+                    }
+                  },
+                  "Property": "ret_d0"
+                }
+              },
+              "queryRef": "Sum(gold fact_events.ret_d0)",
+              "nativeQueryRef": "ret_d0"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bigger surprises, bigger moves'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

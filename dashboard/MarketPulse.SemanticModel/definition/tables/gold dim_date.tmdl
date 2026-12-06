@@ -64,6 +64,8 @@ table 'gold dim_date'
 		summarizeBy: none
 		sourceColumn: year_month
 
+		changedProperty = SortByColumn
+
 		annotation SummarizationSetBy = Automatic
 
 	column is_trading_day

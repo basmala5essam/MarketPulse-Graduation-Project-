@@ -66,10 +66,9 @@ table _Measures
 			    PRODUCTX ( 'gold fact_portfolio_daily', 1 + 'gold fact_portfolio_daily'[daily_return] ) - 1,
 			    'gold dim_portfolio'[portfolio_id]= 1
 			)
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 01 Overview\Equal-weight portfolio
 		lineageTag: 187e4e73-adda-42f0-950f-527956860d4a
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'EW Volatility' =
 			
@@ -175,12 +174,14 @@ table _Measures
 			
 			AVERAGEX (
 			    VALUES ( 'gold dim_company'[ticker] ),
-			    CALCULATE ( PRODUCTX ( 'gold fact_market_daily', 1 + 'gold fact_market_daily'[return] ) - 1 )
+			    IF (
+			        CALCULATE ( COUNTROWS ( 'gold fact_market_daily' ) ) > 0,
+			        CALCULATE ( PRODUCTX ( 'gold fact_market_daily', 1 + 'gold fact_market_daily'[return] ) - 1 )
+			    )
 			)
+		formatString: 0.0%;-0.0%;0.0%
 		displayFolder: 02 Market\Performance
 		lineageTag: b5155d0c-bab3-498d-90cc-2ddd6e629d07
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Volatility (period)' =
 			
@@ -188,10 +189,9 @@ table _Measures
 			    VALUES ( 'gold dim_company'[ticker] ),
 			    CALCULATE ( STDEV.S ( 'gold fact_market_daily'[return] ) * SQRT ( 252 ) )
 			)
+		formatString: 0.0%;-0.0%;0.0%
 		displayFolder: 02 Market\Performance
 		lineageTag: 250aec06-c355-46b6-bf0e-57e680821b2c
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Vol 20d' =
 			
@@ -212,66 +212,61 @@ table _Measures
 	measure Drawdown =
 			
 			AVERAGE ( 'gold fact_market_daily'[drawdown] )
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 03 Risk\Daily series
 		lineageTag: 1a2d34c6-2fc0-4923-be1e-328b46fcfb1f
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
 	measure 'Stock Growth of 100' =
 			
-			100 * ( 1 + AVERAGE ( 'gold fact_market_daily'[cumulative_return] ) )
+			VAR c = AVERAGE ( 'gold fact_market_daily'[cumulative_return] )
+			RETURN
+			    IF ( NOT ISBLANK ( c ), 100 * ( 1 + c ) )
+		formatString: #,0.0
 		displayFolder: 02 Market\Performance
 		lineageTag: db2bf4f5-0656-4a35-a7d7-2191cdd5054f
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure Close =
 			
 			AVERAGE ( 'gold fact_market_daily'[close] )
+		formatString: #,0.00
 		displayFolder: 02 Market\Price and volume
 		lineageTag: 71f9e78c-fe77-4846-8380-503b6ccfa665
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure MA50 =
 			
 			AVERAGE ( 'gold fact_market_daily'[ma50] )
+		formatString: #,0.00
 		displayFolder: 02 Market\Price and volume
 		lineageTag: efe5ffb2-4502-43f8-8f14-ef85dd4f25c7
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure MA200 =
 			
 			AVERAGE ( 'gold fact_market_daily'[ma200] )
+		formatString: #,0.00
 		displayFolder: 02 Market\Price and volume
 		lineageTag: 8cc02473-dcdd-40c6-b3cd-65cd2dfc3e6d
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure Volume =
 			
 			SUM ( 'gold fact_market_daily'[volume] )
-		formatString: 0
+		formatString: #,0
 		displayFolder: 02 Market\Price and volume
 		lineageTag: d9d6fd7f-c5cb-4fbf-bbd7-6a7f79af4e55
 
 	measure 'Volume MA20' =
 			
 			AVERAGE ( 'gold fact_market_daily'[volume_ma20] )
+		formatString: #,0
 		displayFolder: 02 Market\Price and volume
 		lineageTag: 66818c1b-52a7-4697-9fe5-ada3437faaad
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Latest Vol 20d' =
 			
 			VAR d = [Last Trading Date]
 			RETURN CALCULATE ( AVERAGE ( 'gold fact_market_daily'[vol_20d_ann] ), 'gold dim_date'[date] = d )
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 03 Risk\Daily series
 		lineageTag: cccb239d-45b3-4200-bf0a-ab6115114ae4
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Compare Drawdown' =
 			
@@ -280,10 +275,9 @@ table _Measures
 			    REMOVEFILTERS ( 'gold dim_company' ),
 			    TREATAS ( VALUES ( CompareStock[Compare ticker] ), 'gold dim_company'[ticker] )
 			)
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 03 Risk\Daily series
 		lineageTag: c4994223-d652-4be6-baf1-21eae5558793
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Compare Vol 20d' =
 			
@@ -300,18 +294,16 @@ table _Measures
 	measure 'Annualized Volatility' =
 			
 			AVERAGE ( 'gold fact_risk_summary'[annualized_volatility] )
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 03 Risk\Summary KPIs
 		lineageTag: 0c095777-248f-48a3-88ab-f21509187dfc
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Max Drawdown' =
 			
 			MIN ( 'gold fact_risk_summary'[max_drawdown] )
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 03 Risk\Summary KPIs
 		lineageTag: da35087f-d0a5-4636-a13d-fe5b42ec3d99
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Sharpe Ratio' =
 			
@@ -371,10 +363,9 @@ table _Measures
 	measure 'Worst Drawdown in Month' =
 			
 			MIN ( 'gold fact_risk_monthly'[max_drawdown_in_month] )
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 03 Risk\Monthly
 		lineageTag: 154c8973-d354-45db-892f-d68f3912b1b9
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Monthly Return' =
 			
@@ -488,10 +479,9 @@ table _Measures
 			    VALUES ( 'gold dim_portfolio'[portfolio_id] ),
 			    CALCULATE ( STDEV.S ( 'gold fact_portfolio_daily'[daily_return] ) * SQRT ( 252 ) )
 			)
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 05 Portfolio\Period metrics
 		lineageTag: a88efeed-d765-46fc-aa77-587b45b5ec3e
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Portfolio Max Drawdown' =
 			
@@ -524,18 +514,16 @@ table _Measures
 	measure 'Portfolio Drawdown' =
 			
 			SUM ( 'gold fact_portfolio_daily'[drawdown] )
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 05 Portfolio\Time series
 		lineageTag: c1c8fd3a-ff35-4f2c-9855-0fdffe140cd8
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Portfolio Weight' =
 			
 			SUM ( 'gold fact_portfolio_weights'[weight] )
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 05 Portfolio\Time series
 		lineageTag: f36f5d32-bd4d-49c5-aef3-60bb6b4afcfa
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Portfolio Ann Return (table)' =
 			
@@ -660,97 +648,86 @@ table _Measures
 	measure Events =
 			
 			CALCULATE ( COUNTROWS ( 'gold fact_events' ), 'gold fact_events'[is_earnings_duplicate] = FALSE () )
-		formatString: 0
+		formatString: #,0
 		displayFolder: 07 Events\Counts and reaction
 		lineageTag: 1991c2c2-437f-4121-86ee-912840c0d384
 
 	measure 'Avg Day-0 Return' =
 			
 			AVERAGE ( 'gold fact_events'[ret_d0] )
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 07 Events\Counts and reaction
 		lineageTag: c0ef09f5-3ac8-40e6-8909-9582b77161cc
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Avg Abs Day-0 Move' =
 			
 			AVERAGEX ( 'gold fact_events', ABS ( 'gold fact_events'[ret_d0] ) )
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 07 Events\Counts and reaction
 		lineageTag: fea2a1ff-e06e-4318-8863-76f2c3cd902b
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Avg Abnormal Return D0' =
 			
 			AVERAGE ( 'gold fact_events'[abn_d0] )
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 07 Events\Counts and reaction
 		lineageTag: 1b477e44-00e3-419c-b952-47425f5b8d6b
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Avg CAR (-1 to +1)' =
 			
 			AVERAGE ( 'gold fact_events'[car_m1_p1] )
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 07 Events\Counts and reaction
 		lineageTag: a3e3550e-0574-451f-956c-8ce2d340cc2a
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Avg Volume Ratio D0' =
 			
 			AVERAGE ( 'gold fact_events'[volume_ratio_d0] )
+		formatString: 0.00
 		displayFolder: 07 Events\Counts and reaction
 		lineageTag: 0bff0c8b-4c02-436b-bef9-40dec6999d76
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Avg EPS Surprise %' =
 			
 			AVERAGE ( 'gold fact_events'[surprise_pct] )
+		formatString: 0.00
 		displayFolder: 07 Events\Surprise and window
 		lineageTag: 4cd34085-0582-40b3-8e02-0f540d7ca68b
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'CAR After Positive Surprise' =
 			
 			CALCULATE ( AVERAGE ( 'gold fact_events'[car_m1_p1] ), 'gold fact_events'[surprise_pct] > 0 )
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 07 Events\Surprise and window
 		lineageTag: f621df7b-020e-4347-938c-2b796681a7e8
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'CAR After Negative Surprise' =
 			
 			CALCULATE ( AVERAGE ( 'gold fact_events'[car_m1_p1] ), 'gold fact_events'[surprise_pct] < 0 )
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 07 Events\Surprise and window
 		lineageTag: 471ca1f6-372e-49d1-8e67-1151e62d1e85
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Avg Return Day -1' =
 			
 			AVERAGE ( 'gold fact_events'[ret_m1] )
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 07 Events\Surprise and window
 		lineageTag: f3281caf-3573-4184-8cc0-2a5f27fd9802
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Avg Return Day +1' =
 			
 			AVERAGE ( 'gold fact_events'[ret_p1] )
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 07 Events\Surprise and window
 		lineageTag: 0e23f3bb-24d9-4822-b440-0c24bd13e3a6
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Avg Return Day +2' =
 			
 			AVERAGE ( 'gold fact_events'[ret_p2] )
+		formatString: 0.00%;-0.00%;0.00%
 		displayFolder: 07 Events\Surprise and window
 		lineageTag: 4c8d745e-f150-4659-a95c-bb133b1f65a7
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	measure 'Best Performer' =
 			
