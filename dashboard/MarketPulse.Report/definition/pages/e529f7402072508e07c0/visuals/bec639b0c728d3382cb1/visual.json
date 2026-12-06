@@ -4,10 +4,10 @@
   "position": {
     "x": 365.29804474493346,
     "y": 331.89936636825388,
-    "z": 4007,
+    "z": 11000,
     "height": 713.89675030152716,
     "width": 509.32984524436444,
-    "tabOrder": 4007
+    "tabOrder": 11000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -96,42 +96,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "dadc60467b0b4aa0ff7e",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "ml_feature_importance"
-              }
-            },
-            "Property": "feature"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "0f0e267169e5820233c5",
-        "field": {
-          "Aggregation": {
-            "Expression": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "ml_feature_importance"
-                  }
-                },
-                "Property": "importance_final_model"
-              }
-            },
-            "Function": 1
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

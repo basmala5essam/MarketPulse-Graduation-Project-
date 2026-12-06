@@ -4,10 +4,10 @@
   "position": {
     "x": 893.41464657618019,
     "y": 331.89936636825388,
-    "z": 4008,
+    "z": 12000,
     "height": 245.17260729502235,
     "width": 485.23745193806508,
-    "tabOrder": 4008
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "tableEx",
@@ -95,65 +95,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "420318531ba30e27a95e",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "ml_latest_forecasts"
-              }
-            },
-            "Property": "ticker"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "f98ead29d46c34ba5245",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "ml_latest_forecasts"
-              }
-            },
-            "Property": "prediction_date"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "46632b43d7ab539a2f04",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "ml_latest_forecasts"
-              }
-            },
-            "Property": "predicted_vol_5d"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "c0345a17de5a884a0a6b",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "ml_latest_forecasts"
-              }
-            },
-            "Property": "risk_category"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
   }
 }

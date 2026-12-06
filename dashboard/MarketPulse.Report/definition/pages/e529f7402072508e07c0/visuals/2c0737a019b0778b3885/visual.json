@@ -4,10 +4,10 @@
   "position": {
     "x": 1402.7444918205447,
     "y": 169.08080928194065,
-    "z": 4006,
+    "z": 10000,
     "height": 407.04639271578304,
     "width": 484.28083646185468,
-    "tabOrder": 4006
+    "tabOrder": 10000
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -100,20 +100,6 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "c091a98dce7579d31742",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "ml_metrics"
-              }
-            },
-            "Property": "model"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
         "name": "cb3df2d045ba59323b68",
         "field": {
           "Column": {
@@ -166,25 +152,6 @@
           ]
         },
         "howCreated": "User"
-      },
-      {
-        "name": "f3efc00dfac51cd8fd71",
-        "field": {
-          "Aggregation": {
-            "Expression": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "ml_metrics"
-                  }
-                },
-                "Property": "MAE"
-              }
-            },
-            "Function": 1
-          }
-        },
-        "type": "Advanced"
       }
     ]
   }
