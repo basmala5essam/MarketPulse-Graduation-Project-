@@ -1,25 +1,3 @@
--- =====================================================================
--- 03_gold.sql : Gold layer (star schema for Power BI), built from the silver layer
---
--- DIMENSIONS
---   gold.dim_company   from silver.companies
---   gold.dim_date      generated, one row per day from 2021-01-01 to 2025-12-31
---                      (trading days come from the dates in silver.market_prices)
--- FACTS (one per remaining silver table)
---   fact_market_prices, fact_market_features, fact_news, fact_article_sentiment, fact_news_tickers,
---   fact_events, fact_fundamentals, fact_monthly_risk, fact_risk_summary, fact_correlation, fact_benchmark_prices
--- VIEW
---   gold.fact_market_daily   market_features + monthly_risk + benchmark_prices joined on company and date
---
--- Rules used for every fact:
---   * gold does no cleaning and no casting: columns are copied as they are from silver (silver has the right types)
---   * only silver rows with has_invalid_value = 0 are loaded
---   * the quality flag columns (has_missing_value, has_outlier_value, quality_missing_*) are NOT copied to gold
---   * every fact is refreshed with MERGE (insert new, update changed, delete rows that left silver)
---
--- Run with:  python run_sql.py 03_gold.sql     (batches are split only on lines that contain just GO)
--- =====================================================================
-
 IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'gold')
     EXEC('CREATE SCHEMA gold');
 GO
@@ -27,21 +5,27 @@ GO
 -- Cleanup of objects from the previous version of this script (the old fact tables had a different shape).
 -- It does nothing if they do not exist. You can delete the next line after the first successful run.
 IF OBJECT_ID('gold.fact_market_daily', 'U') IS NOT NULL DROP TABLE gold.fact_market_daily;   -- only the old TABLE, never the view
+IF OBJECT_ID('gold.fact_monthly_risk', 'U') IS NOT NULL DROP TABLE gold.fact_monthly_risk;   -- old daily-grain table, replaced by fact_risk_monthly
 GO
 
 -- The fact tables used to carry quality flag columns. A fact table that still has them is dropped here
 -- and rebuilt below (gold is rebuilt from silver, so this is safe). It does nothing once the tables are clean.
 IF COL_LENGTH('gold.fact_market_prices', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_market_prices;
 IF COL_LENGTH('gold.fact_market_features', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_market_features;
-IF COL_LENGTH('gold.fact_news', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_news;
 IF COL_LENGTH('gold.fact_article_sentiment', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_article_sentiment;
 IF COL_LENGTH('gold.fact_news_tickers', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_news_tickers;
 IF COL_LENGTH('gold.fact_events', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_events;
 IF COL_LENGTH('gold.fact_fundamentals', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_fundamentals;
-IF COL_LENGTH('gold.fact_monthly_risk', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_monthly_risk;
+IF COL_LENGTH('gold.fact_risk_monthly', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_risk_monthly;
 IF COL_LENGTH('gold.fact_risk_summary', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_risk_summary;
-IF COL_LENGTH('gold.fact_correlation', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_correlation;
 IF COL_LENGTH('gold.fact_benchmark_prices', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_benchmark_prices;
+IF COL_LENGTH('gold.fact_correlation', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_correlation;
+IF COL_LENGTH('gold.fact_risk_daily', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_risk_daily;
+IF COL_LENGTH('gold.fact_event_study', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_event_study;
+IF COL_LENGTH('gold.fact_correlation_pairs', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_correlation_pairs;
+IF COL_LENGTH('gold.fact_portfolio_daily', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_portfolio_daily;
+IF COL_LENGTH('gold.fact_portfolio_metrics', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_portfolio_metrics;
+IF COL_LENGTH('gold.fact_portfolio_weights', 'has_missing_value') IS NOT NULL DROP TABLE gold.fact_portfolio_weights;
 GO
 
 -- =====================================================================
@@ -159,6 +143,31 @@ WHEN MATCHED THEN
 WHEN NOT MATCHED THEN
     INSERT (date_key, [date], [year], [quarter], month_number, month_name, year_month, is_trading_day, is_month_end_trading_day)
     VALUES (src.date_key, src.[date], src.[year], src.[quarter], src.month_number, src.month_name, src.year_month, src.is_trading_day, src.is_month_end_trading_day)
+;   -- the semicolon that ends the MERGE statement
+GO
+
+-- =====================================================================
+-- DIMENSION: dim_portfolio  (from silver.portfolio_metrics)
+-- =====================================================================
+IF OBJECT_ID('gold.dim_portfolio', 'U') IS NULL
+CREATE TABLE gold.dim_portfolio (
+    portfolio_id    INT          NOT NULL,   -- same id as in silver, used as the key
+    portfolio_name  NVARCHAR(30) NOT NULL,
+    CONSTRAINT PK_gold_dim_portfolio PRIMARY KEY (portfolio_id)
+);
+GO
+
+MERGE gold.dim_portfolio AS tgt
+USING (
+    SELECT portfolio_id, portfolio_name
+    FROM silver.portfolio_metrics
+) AS src
+    ON tgt.portfolio_id = src.portfolio_id
+WHEN MATCHED THEN
+    UPDATE SET tgt.portfolio_name = src.portfolio_name
+WHEN NOT MATCHED THEN
+    INSERT (portfolio_id, portfolio_name)
+    VALUES (src.portfolio_id, src.portfolio_name)
 ;   -- the semicolon that ends the MERGE statement
 GO
 
@@ -541,40 +550,49 @@ WHEN NOT MATCHED BY SOURCE THEN
 GO
 
 -- =====================================================================
--- FACT: fact_monthly_risk   (from silver.monthly_risk)
+-- FACT: fact_risk_monthly   (from silver.monthly_risk)
 -- =====================================================================
-IF OBJECT_ID('gold.fact_monthly_risk', 'U') IS NULL
-CREATE TABLE gold.fact_monthly_risk (
+IF OBJECT_ID('gold.fact_risk_monthly', 'U') IS NULL
+CREATE TABLE gold.fact_risk_monthly (
     [company_key] INT NOT NULL,
-    [date_key] INT NOT NULL,
-    [volatility_30d] DECIMAL(18,6) NULL,
-    [max_drawdown] DECIMAL(18,6) NULL,
-    CONSTRAINT PK_gold_fact_monthly_risk PRIMARY KEY ([company_key], [date_key]),
-    CONSTRAINT FK_fact_monthly_risk_company_key FOREIGN KEY ([company_key]) REFERENCES gold.dim_company (company_key),
-    CONSTRAINT FK_fact_monthly_risk_date_key FOREIGN KEY ([date_key]) REFERENCES gold.dim_date (date_key)
+    [month_end_date_key] INT NULL,
+    [month_end] DATE NOT NULL,
+    [monthly_return] DECIMAL(18,6) NULL,
+    [vol_20d_ann] DECIMAL(18,6) NULL,
+    [drawdown_eom] DECIMAL(18,6) NULL,
+    [max_drawdown_in_month] DECIMAL(18,6) NULL,
+    CONSTRAINT PK_gold_fact_risk_monthly PRIMARY KEY ([company_key], [month_end]),
+    CONSTRAINT FK_fact_risk_monthly_company_key FOREIGN KEY ([company_key]) REFERENCES gold.dim_company (company_key),
+    CONSTRAINT FK_fact_risk_monthly_month_end_date_key FOREIGN KEY ([month_end_date_key]) REFERENCES gold.dim_date (date_key)
 );
 GO
 
-MERGE gold.fact_monthly_risk AS tgt
+MERGE gold.fact_risk_monthly AS tgt
 USING (
     SELECT
         c.company_key AS [company_key],
-        d1.date_key AS [date_key],
-        s.[volatility_30d] AS [volatility_30d],
-        s.[max_drawdown] AS [max_drawdown]
+        d1.date_key AS [month_end_date_key],
+        s.[month_end] AS [month_end],
+        s.[monthly_return] AS [monthly_return],
+        s.[vol_20d_ann] AS [vol_20d_ann],
+        s.[drawdown_eom] AS [drawdown_eom],
+        s.[max_drawdown_in_month] AS [max_drawdown_in_month]
     FROM silver.monthly_risk AS s
     JOIN gold.dim_company AS c ON c.ticker = s.[ticker]
-    JOIN gold.dim_date AS d1 ON d1.[date] = s.[date]
+    LEFT JOIN gold.dim_date AS d1 ON d1.[date] = s.[month_end]
     WHERE s.has_invalid_value = 0
 ) AS src
-    ON tgt.[company_key] = src.[company_key] AND tgt.[date_key] = src.[date_key]
+    ON tgt.[company_key] = src.[company_key] AND tgt.[month_end] = src.[month_end]
 WHEN MATCHED THEN
     UPDATE SET
-        tgt.[volatility_30d] = src.[volatility_30d],
-        tgt.[max_drawdown] = src.[max_drawdown]
+        tgt.[month_end_date_key] = src.[month_end_date_key],
+        tgt.[monthly_return] = src.[monthly_return],
+        tgt.[vol_20d_ann] = src.[vol_20d_ann],
+        tgt.[drawdown_eom] = src.[drawdown_eom],
+        tgt.[max_drawdown_in_month] = src.[max_drawdown_in_month]
 WHEN NOT MATCHED BY TARGET THEN
-    INSERT ([company_key], [date_key], [volatility_30d], [max_drawdown])
-    VALUES (src.[company_key], src.[date_key], src.[volatility_30d], src.[max_drawdown])
+    INSERT ([company_key], [month_end_date_key], [month_end], [monthly_return], [vol_20d_ann], [drawdown_eom], [max_drawdown_in_month])
+    VALUES (src.[company_key], src.[month_end_date_key], src.[month_end], src.[monthly_return], src.[vol_20d_ann], src.[drawdown_eom], src.[max_drawdown_in_month])
 WHEN NOT MATCHED BY SOURCE THEN
     DELETE
 ;   -- the semicolon that ends the MERGE statement
@@ -588,6 +606,7 @@ CREATE TABLE gold.fact_risk_summary (
     [company_key] INT NOT NULL,
     [daily_volatility] DECIMAL(18,8) NULL,
     [annualized_volatility] DECIMAL(18,8) NULL,
+    [beta] DECIMAL(18,8) NULL,
     [max_drawdown] DECIMAL(18,8) NULL,
     [sharpe_ratio] DECIMAL(18,8) NULL,
     [var_95_hist] DECIMAL(18,8) NULL,
@@ -605,6 +624,7 @@ USING (
         c.company_key AS [company_key],
         s.[daily_volatility] AS [daily_volatility],
         s.[annualized_volatility] AS [annualized_volatility],
+        s.[beta] AS [beta],
         s.[max_drawdown] AS [max_drawdown],
         s.[sharpe_ratio] AS [sharpe_ratio],
         s.[var_95_hist] AS [var_95_hist],
@@ -620,6 +640,7 @@ WHEN MATCHED THEN
     UPDATE SET
         tgt.[daily_volatility] = src.[daily_volatility],
         tgt.[annualized_volatility] = src.[annualized_volatility],
+        tgt.[beta] = src.[beta],
         tgt.[max_drawdown] = src.[max_drawdown],
         tgt.[sharpe_ratio] = src.[sharpe_ratio],
         tgt.[var_95_hist] = src.[var_95_hist],
@@ -627,57 +648,8 @@ WHEN MATCHED THEN
         tgt.[var_99_hist] = src.[var_99_hist],
         tgt.[var_99_param] = src.[var_99_param]
 WHEN NOT MATCHED BY TARGET THEN
-    INSERT ([company_key], [daily_volatility], [annualized_volatility], [max_drawdown], [sharpe_ratio], [var_95_hist], [var_95_param], [var_99_hist], [var_99_param])
-    VALUES (src.[company_key], src.[daily_volatility], src.[annualized_volatility], src.[max_drawdown], src.[sharpe_ratio], src.[var_95_hist], src.[var_95_param], src.[var_99_hist], src.[var_99_param])
-WHEN NOT MATCHED BY SOURCE THEN
-    DELETE
-;   -- the semicolon that ends the MERGE statement
-GO
-
--- =====================================================================
--- FACT: fact_correlation   (from silver.correlation_matrix)
--- =====================================================================
-IF OBJECT_ID('gold.fact_correlation', 'U') IS NULL
-CREATE TABLE gold.fact_correlation (
-    [company_key] INT NOT NULL,
-    [peer_company_key] INT NOT NULL,
-    [correlation] DECIMAL(18,8) NULL,
-    CONSTRAINT PK_gold_fact_correlation PRIMARY KEY ([company_key], [peer_company_key]),
-    CONSTRAINT FK_fact_correlation_company_key FOREIGN KEY ([company_key]) REFERENCES gold.dim_company (company_key),
-    CONSTRAINT FK_fact_correlation_peer_company_key FOREIGN KEY ([peer_company_key]) REFERENCES gold.dim_company (company_key)
-);
-GO
-
-MERGE gold.fact_correlation AS tgt
-USING (
-    SELECT
-        c.company_key AS [company_key],
-        p.company_key AS [peer_company_key],
-        v.corr_value AS [correlation]
-    FROM silver.correlation_matrix AS s
-    CROSS APPLY (VALUES
-        ('AAPL', s.[AAPL]),
-        ('AMZN', s.[AMZN]),
-        ('JNJ', s.[JNJ]),
-        ('JPM', s.[JPM]),
-        ('KO', s.[KO]),
-        ('LLY', s.[LLY]),
-        ('MSFT', s.[MSFT]),
-        ('NVDA', s.[NVDA]),
-        ('TSLA', s.[TSLA]),
-        ('XOM', s.[XOM])
-    ) AS v(peer_ticker, corr_value)
-    JOIN gold.dim_company AS c ON c.ticker = s.[ticker]
-    JOIN gold.dim_company AS p ON p.ticker = v.peer_ticker
-    WHERE s.has_invalid_value = 0
-) AS src
-    ON tgt.[company_key] = src.[company_key] AND tgt.[peer_company_key] = src.[peer_company_key]
-WHEN MATCHED THEN
-    UPDATE SET
-        tgt.[correlation] = src.[correlation]
-WHEN NOT MATCHED BY TARGET THEN
-    INSERT ([company_key], [peer_company_key], [correlation])
-    VALUES (src.[company_key], src.[peer_company_key], src.[correlation])
+    INSERT ([company_key], [daily_volatility], [annualized_volatility], [beta], [max_drawdown], [sharpe_ratio], [var_95_hist], [var_95_param], [var_99_hist], [var_99_param])
+    VALUES (src.[company_key], src.[daily_volatility], src.[annualized_volatility], src.[beta], src.[max_drawdown], src.[sharpe_ratio], src.[var_95_hist], src.[var_95_param], src.[var_99_hist], src.[var_99_param])
 WHEN NOT MATCHED BY SOURCE THEN
     DELETE
 ;   -- the semicolon that ends the MERGE statement
@@ -721,9 +693,292 @@ WHEN NOT MATCHED BY SOURCE THEN
 ;   -- the semicolon that ends the MERGE statement
 GO
 
+
+-- =====================================================================
+-- FACT: fact_risk_daily   (from silver.risk_daily)
+-- =====================================================================
+IF OBJECT_ID('gold.fact_risk_daily', 'U') IS NULL
+CREATE TABLE gold.fact_risk_daily (
+    [company_key] INT NOT NULL,
+    [date_key] INT NOT NULL,
+    [vol_20d_ann] DECIMAL(18,6) NULL,
+    [vol_63d_ann] DECIMAL(18,6) NULL,
+    [running_peak] DECIMAL(18,6) NULL,
+    [drawdown] DECIMAL(18,6) NULL,
+    CONSTRAINT PK_gold_fact_risk_daily PRIMARY KEY ([company_key], [date_key]),
+    CONSTRAINT FK_fact_risk_daily_company_key FOREIGN KEY ([company_key]) REFERENCES gold.dim_company (company_key),
+    CONSTRAINT FK_fact_risk_daily_date_key FOREIGN KEY ([date_key]) REFERENCES gold.dim_date (date_key)
+);
+GO
+
+MERGE gold.fact_risk_daily AS tgt
+USING (
+    SELECT
+        c.company_key AS [company_key],
+        d1.date_key AS [date_key],
+        s.[vol_20d_ann] AS [vol_20d_ann],
+        s.[vol_63d_ann] AS [vol_63d_ann],
+        s.[running_peak] AS [running_peak],
+        s.[drawdown] AS [drawdown]
+    FROM silver.risk_daily AS s
+    JOIN gold.dim_company AS c ON c.ticker = s.[ticker]
+    JOIN gold.dim_date AS d1 ON d1.[date] = s.[date]
+    WHERE s.has_invalid_value = 0
+) AS src
+    ON tgt.[company_key] = src.[company_key] AND tgt.[date_key] = src.[date_key]
+WHEN MATCHED THEN
+    UPDATE SET
+        tgt.[vol_20d_ann] = src.[vol_20d_ann],
+        tgt.[vol_63d_ann] = src.[vol_63d_ann],
+        tgt.[running_peak] = src.[running_peak],
+        tgt.[drawdown] = src.[drawdown]
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT ([company_key], [date_key], [vol_20d_ann], [vol_63d_ann], [running_peak], [drawdown])
+    VALUES (src.[company_key], src.[date_key], src.[vol_20d_ann], src.[vol_63d_ann], src.[running_peak], src.[drawdown])
+WHEN NOT MATCHED BY SOURCE THEN
+    DELETE
+;   -- the semicolon that ends the MERGE statement
+GO
+
+-- =====================================================================
+-- FACT: fact_event_study   (from silver.event_study)
+-- =====================================================================
+IF OBJECT_ID('gold.fact_event_study', 'U') IS NULL
+CREATE TABLE gold.fact_event_study (
+    [company_key] INT NOT NULL,
+    [reaction_date_key] INT NULL,
+    [event_id] INT NOT NULL,
+    [event_type] NVARCHAR(25) NULL,
+    [ret_m1] DECIMAL(18,6) NULL,
+    [ret_d0] DECIMAL(18,6) NULL,
+    [ret_p1] DECIMAL(18,6) NULL,
+    [ret_p2] DECIMAL(18,6) NULL,
+    [volume_ratio_d0] DECIMAL(18,6) NULL,
+    [surprise_pct] DECIMAL(18,6) NULL,
+    [abn_d0] DECIMAL(18,6) NULL,
+    [car_m1_p1] DECIMAL(18,6) NULL,
+    CONSTRAINT PK_gold_fact_event_study PRIMARY KEY ([event_id]),
+    CONSTRAINT FK_fact_event_study_company_key FOREIGN KEY ([company_key]) REFERENCES gold.dim_company (company_key),
+    CONSTRAINT FK_fact_event_study_reaction_date_key FOREIGN KEY ([reaction_date_key]) REFERENCES gold.dim_date (date_key)
+);
+GO
+
+MERGE gold.fact_event_study AS tgt
+USING (
+    SELECT
+        c.company_key AS [company_key],
+        d1.date_key AS [reaction_date_key],
+        s.[event_id] AS [event_id],
+        s.[event_type] AS [event_type],
+        s.[ret_m1] AS [ret_m1],
+        s.[ret_d0] AS [ret_d0],
+        s.[ret_p1] AS [ret_p1],
+        s.[ret_p2] AS [ret_p2],
+        s.[volume_ratio_d0] AS [volume_ratio_d0],
+        s.[surprise_pct] AS [surprise_pct],
+        s.[abn_d0] AS [abn_d0],
+        s.[car_m1_p1] AS [car_m1_p1]
+    FROM silver.event_study AS s
+    JOIN gold.dim_company AS c ON c.ticker = s.[ticker]
+    LEFT JOIN gold.dim_date AS d1 ON d1.[date] = s.[reaction_date]
+    WHERE s.has_invalid_value = 0
+) AS src
+    ON tgt.[event_id] = src.[event_id]
+WHEN MATCHED THEN
+    UPDATE SET
+        tgt.[company_key] = src.[company_key],
+        tgt.[reaction_date_key] = src.[reaction_date_key],
+        tgt.[event_type] = src.[event_type],
+        tgt.[ret_m1] = src.[ret_m1],
+        tgt.[ret_d0] = src.[ret_d0],
+        tgt.[ret_p1] = src.[ret_p1],
+        tgt.[ret_p2] = src.[ret_p2],
+        tgt.[volume_ratio_d0] = src.[volume_ratio_d0],
+        tgt.[surprise_pct] = src.[surprise_pct],
+        tgt.[abn_d0] = src.[abn_d0],
+        tgt.[car_m1_p1] = src.[car_m1_p1]
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT ([company_key], [reaction_date_key], [event_id], [event_type], [ret_m1], [ret_d0], [ret_p1], [ret_p2], [volume_ratio_d0], [surprise_pct], [abn_d0], [car_m1_p1])
+    VALUES (src.[company_key], src.[reaction_date_key], src.[event_id], src.[event_type], src.[ret_m1], src.[ret_d0], src.[ret_p1], src.[ret_p2], src.[volume_ratio_d0], src.[surprise_pct], src.[abn_d0], src.[car_m1_p1])
+WHEN NOT MATCHED BY SOURCE THEN
+    DELETE
+;   -- the semicolon that ends the MERGE statement
+GO
+
+-- =====================================================================
+-- FACT: fact_correlation_pairs   (from silver.correlation_pairs)
+-- =====================================================================
+IF OBJECT_ID('gold.fact_correlation_pairs', 'U') IS NULL
+CREATE TABLE gold.fact_correlation_pairs (
+    [company_key] INT NOT NULL,
+    [peer_company_key] INT NOT NULL,
+    [as_of_date_key] INT NULL,
+    [window_type] NVARCHAR(15) NOT NULL,
+    [as_of_date] DATE NOT NULL,
+    [correlation] DECIMAL(18,6) NULL,
+    CONSTRAINT PK_gold_fact_correlation_pairs PRIMARY KEY ([company_key], [peer_company_key], [window_type], [as_of_date]),
+    CONSTRAINT FK_fact_correlation_pairs_company_key FOREIGN KEY ([company_key]) REFERENCES gold.dim_company (company_key),
+    CONSTRAINT FK_fact_correlation_pairs_peer_company_key FOREIGN KEY ([peer_company_key]) REFERENCES gold.dim_company (company_key),
+    CONSTRAINT FK_fact_correlation_pairs_as_of_date_key FOREIGN KEY ([as_of_date_key]) REFERENCES gold.dim_date (date_key)
+);
+GO
+
+MERGE gold.fact_correlation_pairs AS tgt
+USING (
+    SELECT
+        c.company_key AS [company_key],
+        p.company_key AS [peer_company_key],
+        d1.date_key AS [as_of_date_key],
+        s.[window_type] AS [window_type],
+        s.[as_of_date] AS [as_of_date],
+        s.[correlation] AS [correlation]
+    FROM silver.correlation_pairs AS s
+    JOIN gold.dim_company AS c ON c.ticker = s.[ticker_a]
+    JOIN gold.dim_company AS p ON p.ticker = s.[ticker_b]
+    LEFT JOIN gold.dim_date AS d1 ON d1.[date] = s.[as_of_date]
+    WHERE s.has_invalid_value = 0
+) AS src
+    ON tgt.[company_key] = src.[company_key] AND tgt.[peer_company_key] = src.[peer_company_key] AND tgt.[window_type] = src.[window_type] AND tgt.[as_of_date] = src.[as_of_date]
+WHEN MATCHED THEN
+    UPDATE SET
+        tgt.[as_of_date_key] = src.[as_of_date_key],
+        tgt.[correlation] = src.[correlation]
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT ([company_key], [peer_company_key], [as_of_date_key], [window_type], [as_of_date], [correlation])
+    VALUES (src.[company_key], src.[peer_company_key], src.[as_of_date_key], src.[window_type], src.[as_of_date], src.[correlation])
+WHEN NOT MATCHED BY SOURCE THEN
+    DELETE
+;   -- the semicolon that ends the MERGE statement
+GO
+
+-- =====================================================================
+-- FACT: fact_portfolio_daily   (from silver.portfolio_daily)
+-- =====================================================================
+IF OBJECT_ID('gold.fact_portfolio_daily', 'U') IS NULL
+CREATE TABLE gold.fact_portfolio_daily (
+    [portfolio_id] INT NOT NULL,
+    [date_key] INT NOT NULL,
+    [daily_return] DECIMAL(18,6) NULL,
+    [value_index] DECIMAL(18,6) NULL,
+    [drawdown] DECIMAL(18,6) NULL,
+    CONSTRAINT PK_gold_fact_portfolio_daily PRIMARY KEY ([portfolio_id], [date_key]),
+    CONSTRAINT FK_fact_portfolio_daily_portfolio_id FOREIGN KEY ([portfolio_id]) REFERENCES gold.dim_portfolio (portfolio_id),
+    CONSTRAINT FK_fact_portfolio_daily_date_key FOREIGN KEY ([date_key]) REFERENCES gold.dim_date (date_key)
+);
+GO
+
+MERGE gold.fact_portfolio_daily AS tgt
+USING (
+    SELECT
+        pf.portfolio_id AS [portfolio_id],
+        d1.date_key AS [date_key],
+        s.[daily_return] AS [daily_return],
+        s.[value_index] AS [value_index],
+        s.[drawdown] AS [drawdown]
+    FROM silver.portfolio_daily AS s
+    JOIN gold.dim_portfolio AS pf ON pf.portfolio_id = s.[portfolio_id]
+    JOIN gold.dim_date AS d1 ON d1.[date] = s.[date]
+    WHERE s.has_invalid_value = 0
+) AS src
+    ON tgt.[portfolio_id] = src.[portfolio_id] AND tgt.[date_key] = src.[date_key]
+WHEN MATCHED THEN
+    UPDATE SET
+        tgt.[daily_return] = src.[daily_return],
+        tgt.[value_index] = src.[value_index],
+        tgt.[drawdown] = src.[drawdown]
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT ([portfolio_id], [date_key], [daily_return], [value_index], [drawdown])
+    VALUES (src.[portfolio_id], src.[date_key], src.[daily_return], src.[value_index], src.[drawdown])
+WHEN NOT MATCHED BY SOURCE THEN
+    DELETE
+;   -- the semicolon that ends the MERGE statement
+GO
+
+-- =====================================================================
+-- FACT: fact_portfolio_metrics   (from silver.portfolio_metrics)
+-- =====================================================================
+IF OBJECT_ID('gold.fact_portfolio_metrics', 'U') IS NULL
+CREATE TABLE gold.fact_portfolio_metrics (
+    [portfolio_id] INT NOT NULL,
+    [ann_return] DECIMAL(18,6) NULL,
+    [ann_vol] DECIMAL(18,6) NULL,
+    [sharpe] DECIMAL(18,6) NULL,
+    [max_drawdown] DECIMAL(18,6) NULL,
+    [var_95_hist] DECIMAL(18,6) NULL,
+    CONSTRAINT PK_gold_fact_portfolio_metrics PRIMARY KEY ([portfolio_id]),
+    CONSTRAINT FK_fact_portfolio_metrics_portfolio_id FOREIGN KEY ([portfolio_id]) REFERENCES gold.dim_portfolio (portfolio_id)
+);
+GO
+
+MERGE gold.fact_portfolio_metrics AS tgt
+USING (
+    SELECT
+        pf.portfolio_id AS [portfolio_id],
+        s.[ann_return] AS [ann_return],
+        s.[ann_vol] AS [ann_vol],
+        s.[sharpe] AS [sharpe],
+        s.[max_drawdown] AS [max_drawdown],
+        s.[var_95_hist] AS [var_95_hist]
+    FROM silver.portfolio_metrics AS s
+    JOIN gold.dim_portfolio AS pf ON pf.portfolio_id = s.[portfolio_id]
+    WHERE s.has_invalid_value = 0
+) AS src
+    ON tgt.[portfolio_id] = src.[portfolio_id]
+WHEN MATCHED THEN
+    UPDATE SET
+        tgt.[ann_return] = src.[ann_return],
+        tgt.[ann_vol] = src.[ann_vol],
+        tgt.[sharpe] = src.[sharpe],
+        tgt.[max_drawdown] = src.[max_drawdown],
+        tgt.[var_95_hist] = src.[var_95_hist]
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT ([portfolio_id], [ann_return], [ann_vol], [sharpe], [max_drawdown], [var_95_hist])
+    VALUES (src.[portfolio_id], src.[ann_return], src.[ann_vol], src.[sharpe], src.[max_drawdown], src.[var_95_hist])
+WHEN NOT MATCHED BY SOURCE THEN
+    DELETE
+;   -- the semicolon that ends the MERGE statement
+GO
+
+-- =====================================================================
+-- FACT: fact_portfolio_weights   (from silver.portfolio_weights)
+-- =====================================================================
+IF OBJECT_ID('gold.fact_portfolio_weights', 'U') IS NULL
+CREATE TABLE gold.fact_portfolio_weights (
+    [portfolio_id] INT NOT NULL,
+    [company_key] INT NOT NULL,
+    [weight] DECIMAL(18,6) NULL,
+    CONSTRAINT PK_gold_fact_portfolio_weights PRIMARY KEY ([portfolio_id], [company_key]),
+    CONSTRAINT FK_fact_portfolio_weights_portfolio_id FOREIGN KEY ([portfolio_id]) REFERENCES gold.dim_portfolio (portfolio_id),
+    CONSTRAINT FK_fact_portfolio_weights_company_key FOREIGN KEY ([company_key]) REFERENCES gold.dim_company (company_key)
+);
+GO
+
+MERGE gold.fact_portfolio_weights AS tgt
+USING (
+    SELECT
+        pf.portfolio_id AS [portfolio_id],
+        c.company_key AS [company_key],
+        s.[weight] AS [weight]
+    FROM silver.portfolio_weights AS s
+    JOIN gold.dim_portfolio AS pf ON pf.portfolio_id = s.[portfolio_id]
+    JOIN gold.dim_company AS c ON c.ticker = s.[ticker]
+    WHERE s.has_invalid_value = 0
+) AS src
+    ON tgt.[portfolio_id] = src.[portfolio_id] AND tgt.[company_key] = src.[company_key]
+WHEN MATCHED THEN
+    UPDATE SET
+        tgt.[weight] = src.[weight]
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT ([portfolio_id], [company_key], [weight])
+    VALUES (src.[portfolio_id], src.[company_key], src.[weight])
+WHEN NOT MATCHED BY SOURCE THEN
+    DELETE
+;   -- the semicolon that ends the MERGE statement
+GO
+
 -- =====================================================================
 -- VIEW: fact_market_daily = market_features + monthly_risk + benchmark_prices (joined on company and date)
--- A view keeps one copy of the data. Risk columns are empty on days that have no monthly_risk row.
+-- A view keeps one copy of the data. Risk columns are empty on days that have no risk_daily row.
 -- =====================================================================
 CREATE OR ALTER VIEW gold.fact_market_daily AS
 WITH benchmark AS (
@@ -744,13 +999,15 @@ SELECT
     f.[return], f.cumulative_return,
     f.ma20, f.ma50, f.ma200,
     f.rolling_volatility, f.volume_change, f.volume_ma20,
-    r.volatility_30d,
-    r.max_drawdown,
+    r.vol_20d_ann,
+    r.vol_63d_ann,
+    r.running_peak,
+    r.drawdown,
     b.benchmark_symbol,
     b.[close]  AS benchmark_close,
     b.[return] AS benchmark_return
 FROM gold.fact_market_features AS f
-LEFT JOIN gold.fact_monthly_risk AS r
+LEFT JOIN gold.fact_risk_daily AS r
     ON r.company_key = f.company_key AND r.date_key = f.date_key
 LEFT JOIN benchmark AS b
     ON b.date_key = f.date_key;
@@ -763,16 +1020,22 @@ GO
 -- 1) Row counts: gold rows against the valid rows of the matching silver table
 SELECT 'dim_company' AS gold_table, (SELECT COUNT(*) FROM gold.dim_company) AS gold_rows, (SELECT COUNT(*) FROM silver.companies) AS silver_rows
 UNION ALL SELECT 'dim_date', (SELECT COUNT(*) FROM gold.dim_date), 1826
+UNION ALL SELECT 'dim_portfolio', (SELECT COUNT(*) FROM gold.dim_portfolio), (SELECT COUNT(*) FROM silver.portfolio_metrics)
 UNION ALL SELECT 'fact_market_prices', (SELECT COUNT(*) FROM gold.fact_market_prices), (SELECT COUNT(*) FROM silver.market_prices WHERE has_invalid_value = 0)
 UNION ALL SELECT 'fact_market_features', (SELECT COUNT(*) FROM gold.fact_market_features), (SELECT COUNT(*) FROM silver.market_features WHERE has_invalid_value = 0)
 UNION ALL SELECT 'fact_article_sentiment', (SELECT COUNT(*) FROM gold.fact_article_sentiment), (SELECT COUNT(*) FROM silver.artcl_senti WHERE has_invalid_value = 0)
 UNION ALL SELECT 'fact_news_tickers', (SELECT COUNT(*) FROM gold.fact_news_tickers), (SELECT COUNT(*) FROM silver.news_tickers WHERE has_invalid_value = 0)
 UNION ALL SELECT 'fact_events', (SELECT COUNT(*) FROM gold.fact_events), (SELECT COUNT(*) FROM silver.events WHERE has_invalid_value = 0)
 UNION ALL SELECT 'fact_fundamentals', (SELECT COUNT(*) FROM gold.fact_fundamentals), (SELECT COUNT(*) FROM silver.fundamentals WHERE has_invalid_value = 0)
-UNION ALL SELECT 'fact_monthly_risk', (SELECT COUNT(*) FROM gold.fact_monthly_risk), (SELECT COUNT(*) FROM silver.monthly_risk WHERE has_invalid_value = 0)
+UNION ALL SELECT 'fact_risk_monthly', (SELECT COUNT(*) FROM gold.fact_risk_monthly), (SELECT COUNT(*) FROM silver.monthly_risk WHERE has_invalid_value = 0)
 UNION ALL SELECT 'fact_risk_summary', (SELECT COUNT(*) FROM gold.fact_risk_summary), (SELECT COUNT(*) FROM silver.risk_metrics WHERE has_invalid_value = 0)
-UNION ALL SELECT 'fact_correlation', (SELECT COUNT(*) FROM gold.fact_correlation), (SELECT COUNT(*) * 10 FROM silver.correlation_matrix WHERE has_invalid_value = 0)
 UNION ALL SELECT 'fact_benchmark_prices', (SELECT COUNT(*) FROM gold.fact_benchmark_prices), (SELECT COUNT(*) FROM silver.benchmark_prices WHERE has_invalid_value = 0)
+UNION ALL SELECT 'fact_risk_daily', (SELECT COUNT(*) FROM gold.fact_risk_daily), (SELECT COUNT(*) FROM silver.risk_daily WHERE has_invalid_value = 0)
+UNION ALL SELECT 'fact_event_study', (SELECT COUNT(*) FROM gold.fact_event_study), (SELECT COUNT(*) FROM silver.event_study WHERE has_invalid_value = 0)
+UNION ALL SELECT 'fact_correlation_pairs', (SELECT COUNT(*) FROM gold.fact_correlation_pairs), (SELECT COUNT(*) FROM silver.correlation_pairs WHERE has_invalid_value = 0)
+UNION ALL SELECT 'fact_portfolio_daily', (SELECT COUNT(*) FROM gold.fact_portfolio_daily), (SELECT COUNT(*) FROM silver.portfolio_daily WHERE has_invalid_value = 0)
+UNION ALL SELECT 'fact_portfolio_metrics', (SELECT COUNT(*) FROM gold.fact_portfolio_metrics), (SELECT COUNT(*) FROM silver.portfolio_metrics WHERE has_invalid_value = 0)
+UNION ALL SELECT 'fact_portfolio_weights', (SELECT COUNT(*) FROM gold.fact_portfolio_weights), (SELECT COUNT(*) FROM silver.portfolio_weights WHERE has_invalid_value = 0)
 ;
 GO
 
@@ -787,7 +1050,6 @@ FROM gold.dim_date;
 GO
 
 -- 3) Facts whose date column did not find a day in dim_date (the date_key stays empty)
-
 SELECT 'fact_article_sentiment.published_date_key' AS date_key_column, COUNT(*) AS fact_rows, SUM(CASE WHEN published_date_key IS NULL THEN 1 ELSE 0 END) AS rows_without_date_key FROM gold.fact_article_sentiment
 UNION ALL
 SELECT 'fact_news_tickers.published_date_key' AS date_key_column, COUNT(*) AS fact_rows, SUM(CASE WHEN published_date_key IS NULL THEN 1 ELSE 0 END) AS rows_without_date_key FROM gold.fact_news_tickers
@@ -800,7 +1062,13 @@ SELECT 'fact_events.reaction_date_key' AS date_key_column, COUNT(*) AS fact_rows
 UNION ALL
 SELECT 'fact_fundamentals.period_end_date_key' AS date_key_column, COUNT(*) AS fact_rows, SUM(CASE WHEN period_end_date_key IS NULL THEN 1 ELSE 0 END) AS rows_without_date_key FROM gold.fact_fundamentals
 UNION ALL
-SELECT 'fact_fundamentals.filing_date_key' AS date_key_column, COUNT(*) AS fact_rows, SUM(CASE WHEN filing_date_key IS NULL THEN 1 ELSE 0 END) AS rows_without_date_key FROM gold.fact_fundamentals;
+SELECT 'fact_fundamentals.filing_date_key' AS date_key_column, COUNT(*) AS fact_rows, SUM(CASE WHEN filing_date_key IS NULL THEN 1 ELSE 0 END) AS rows_without_date_key FROM gold.fact_fundamentals
+UNION ALL
+SELECT 'fact_risk_monthly.month_end_date_key' AS date_key_column, COUNT(*) AS fact_rows, SUM(CASE WHEN month_end_date_key IS NULL THEN 1 ELSE 0 END) AS rows_without_date_key FROM gold.fact_risk_monthly
+UNION ALL
+SELECT 'fact_event_study.reaction_date_key' AS date_key_column, COUNT(*) AS fact_rows, SUM(CASE WHEN reaction_date_key IS NULL THEN 1 ELSE 0 END) AS rows_without_date_key FROM gold.fact_event_study
+UNION ALL
+SELECT 'fact_correlation_pairs.as_of_date_key' AS date_key_column, COUNT(*) AS fact_rows, SUM(CASE WHEN as_of_date_key IS NULL THEN 1 ELSE 0 END) AS rows_without_date_key FROM gold.fact_correlation_pairs;
 GO
 
 -- 4) Trading days in silver.market_prices that fall outside 2021-2025 (expected: no rows)
@@ -809,10 +1077,17 @@ FROM silver.market_prices
 WHERE [date] NOT IN (SELECT [date] FROM gold.dim_date);
 GO
 
--- 5) The joined view: how many rows got risk and benchmark values
+-- 5) fact_event_study rows whose event_id is not in fact_events (expected: 0). They are linked by event_id, without a foreign key
+SELECT COUNT(*) AS event_study_without_event
+FROM gold.fact_event_study AS s
+WHERE NOT EXISTS (SELECT 1 FROM gold.fact_events AS e WHERE e.event_id = s.event_id);
+GO
+
+-- 6) The joined view: how many rows got risk and benchmark values
 SELECT
     COUNT(*)                                                      AS rows_in_view,
-    SUM(CASE WHEN volatility_30d IS NOT NULL THEN 1 ELSE 0 END)   AS rows_with_risk,
+    SUM(CASE WHEN vol_20d_ann IS NOT NULL THEN 1 ELSE 0 END)   AS rows_with_risk,
     SUM(CASE WHEN benchmark_close IS NOT NULL THEN 1 ELSE 0 END)  AS rows_with_benchmark
 FROM gold.fact_market_daily;
 GO
+
