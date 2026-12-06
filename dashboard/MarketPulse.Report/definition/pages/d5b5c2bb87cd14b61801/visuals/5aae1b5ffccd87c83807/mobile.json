@@ -1,0 +1,72 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.7.0/schema.json",
+  "position": {
+    "x": 0,
+    "y": 679,
+    "z": 5000,
+    "height": 241,
+    "width": 324,
+    "tabOrder": 5000
+  },
+  "objects": {
+    "referenceLabelLayout": [
+      {
+        "properties": {
+          "position": {
+            "expr": {
+              "Literal": {
+                "Value": "'below'"
+              }
+            }
+          }
+        },
+        "selector": {
+          "id": "default"
+        }
+      }
+    ],
+    "layout": [
+      {
+        "properties": {
+          "orientation": {
+            "expr": {
+              "Literal": {
+                "Value": "1D"
+              }
+            }
+          },
+          "calloutSize": {
+            "expr": {
+              "Literal": {
+                "Value": "18D"
+              }
+            }
+          },
+          "contentOrder": {
+            "expr": {
+              "Literal": {
+                "Value": "'callout_image_referenceLabel'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "shapeCustomRectangle": [
+      {
+        "properties": {
+          "tileShape": {
+            "expr": {
+              "Literal": {
+                "Value": "'rectangleRoundedByPixel'"
+              }
+            }
+          }
+        },
+        "selector": {
+          "id": "default"
+        }
+      }
+    ]
+  }
+}

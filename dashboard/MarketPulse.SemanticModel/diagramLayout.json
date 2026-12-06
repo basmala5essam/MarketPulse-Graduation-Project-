@@ -4,7 +4,7 @@
     {
       "ordinal": 0,
       "scrollPosition": {
-        "x": 927.59995954101055,
+        "x": 0,
         "y": 0
       },
       "nodes": [
@@ -88,8 +88,8 @@
         },
         {
           "location": {
-            "x": 1862.9536016959917,
-            "y": 1298.9951035051222
+            "x": 1869.0031666495202,
+            "y": 1250.5985838768954
           },
           "nodeIndex": "gold fact_event_study",
           "nodeLineageTag": "24bec18e-b9da-42f1-9648-83af7c8eb323",

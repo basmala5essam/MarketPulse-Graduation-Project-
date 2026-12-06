@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
   "name": "0eb003844f8321a0d415",
   "position": {
     "x": 353.11563686572316,
     "y": 157.47048671039008,
-    "z": 4002,
+    "z": 6000,
     "height": 398.44804970659305,
     "width": 730.09043838453579,
-    "tabOrder": 4002
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -100,51 +100,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "19c5c2bec9e0a45954c3",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "gold dim_company"
-              }
-            },
-            "Property": "ticker"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "704b448d5a916c41ca95",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Avg Abnormal Return D0"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "80fc65a3e57c58639bd1",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Avg CAR (-1 to +1)"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

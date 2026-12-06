@@ -1,0 +1,84 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainerMobileState/2.7.0/schema.json",
+  "position": {
+    "x": 0,
+    "y": 1718,
+    "z": 14000,
+    "height": 343,
+    "width": 324,
+    "tabOrder": 12000
+  },
+  "objects": {
+    "columnFormatting": [],
+    "columnHeaders": [
+      {
+        "properties": {}
+      }
+    ],
+    "values": [],
+    "columnWidth": [
+      {
+        "properties": {
+          "value": {
+            "expr": {
+              "Literal": {
+                "Value": "48D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "metadata": "gold dim_company.ticker"
+        }
+      },
+      {
+        "properties": {
+          "value": {
+            "expr": {
+              "Literal": {
+                "Value": "110D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "metadata": "gold dim_portfolio.portfolio_name"
+        }
+      },
+      {
+        "properties": {
+          "value": {
+            "expr": {
+              "Literal": {
+                "Value": "100D"
+              }
+            }
+          }
+        },
+        "selector": {
+          "metadata": "_Measures.Portfolio Weight"
+        }
+      }
+    ],
+    "grid": [
+      {
+        "properties": {
+          "rowPadding": {
+            "expr": {
+              "Literal": {
+                "Value": "11D"
+              }
+            }
+          },
+          "textSize": {
+            "expr": {
+              "Literal": {
+                "Value": "9D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

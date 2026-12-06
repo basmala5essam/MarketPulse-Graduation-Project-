@@ -67,10 +67,10 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "gold dim_portfolio"
+                    "Entity": "gold dim_company"
                   }
                 },
-                "Property": "portfolio_name"
+                "Property": "ticker"
               }
             },
             "direction": "Descending"
