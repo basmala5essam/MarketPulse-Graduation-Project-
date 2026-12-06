@@ -1,91 +1,113 @@
-# Data Model
+# Data Model (v4, star schema, staging-first)
 
-This document defines the integrated data model for the project: which tables we need, how they
-connect, and what Power BI will eventually receive.
+This document defines how data moves through the warehouse (staging, silver, gold), which tables each layer holds,
+at what grain, how the gold star schema connects, who produces every file, and what Power BI receives.
+Version 4 replaces v3: loading is staging-first, gold is a star schema, there is no daily news table, and the machine
+learning and benchmark files have an owner.
 
 ## 1. Decisions
 
-<<<<<<< Updated upstream
 | Question | Answer |
 |---|---|
-| What tables do we need? | `companies`, `market_prices`, `news_articles`, `news_tickers`, `events` (core). `fundamentals`, `risk` and `dim_date` are optional extensions. |
-| How will they connect? | `companies` is the central dimension. Every other table links to it through `ticker`. News reaches `companies` through the `news_tickers` bridge table. |
-| At what grain is news stored? | Two grains. `news_articles` has one row per unique Alpaca article. `news_tickers` has one row per unique article-ticker association. |
-| What is `news_clean.csv`? | A flattened export, one row per article-ticker pair, derived from `news_articles` and `news_tickers`. It is a convenience file, not a second source of truth. |
-| Which tickers are kept? | Only the ten project tickers: `AAPL`, `JPM`, `MSFT`, `NVDA`, `JNJ`, `XOM`, `KO`, `AMZN`, `LLY`, `TSLA`. Other tickers on an article are dropped from the ticker tables. |
-| How is sentiment calculated? | By the project, once per article, with FinBERT (`ProsusAI/finbert`) on headline plus summary. `finbert_score = P(positive) - P(negative)`. Alpaca provides no sentiment score, so `av_score` is not part of this model. |
-| What are `events`? | Structured earnings announcements and SEC 8-K filings only. General news articles do not automatically become events. |
-| What will Power BI eventually receive? | `market_clean.csv` and `news_clean.csv` (required). `companies.csv` and `events_clean.csv` are recommended so relationships and slicers work (see section 5). `news_articles_sentiment.csv` and `news_tickers.csv` are the normalized alternative to `news_clean.csv`. |
-=======
-| Question                               | Answer                                                                                                                                                                |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| What tables do we need?                | `companies`, `market_prices`, `news`, `events` (core). `fundamentals` and `risk` are optional extensions.                                                 |
-| How will they connect?                 | `companies` is the central dimension. Every other table links to it through `ticker`.                                                                             |
-| What will Power BI eventually receive? | `market_clean.csv` and `news_clean.csv` (required). `companies.csv` and `events_clean.csv` are recommended so relationships and slicers work (see section 5). |
->>>>>>> Stashed changes
+| How does data enter the warehouse? | Every CSV is loaded into `staging` first, exactly as it is. SQL scripts build `silver` from staging and `gold` from silver. Nothing is loaded straight into silver or gold. |
+| What do the notebooks do? | They only produce CSV files. Calculations that need Python (risk, correlation, portfolios, event study, machine learning) are notebooks; their CSV outputs enter at staging like every other file. |
+| What does each layer mean? | `staging` = the file as received (all text, no keys). `silver` = typed, keyed and de-duplicated. `gold` = star schema for analysis and Power BI. |
+| Which tickers are kept? | The ten project tickers: `AAPL`, `JPM`, `MSFT`, `NVDA`, `JNJ`, `XOM`, `KO`, `AMZN`, `LLY`, `TSLA`. `SPY` is the benchmark and lives in `benchmark_prices`, not in `dim_company`. |
+| Is `news_tickers.csv` worth keeping? | Yes. It is a small two-key table that splits each article into one row per project ticker, so SQL never has to read the `symbols` JSON. In v4 it also carries `n_symbols_total`, `n_project_tickers`, `published_at` and `reaction_date`. `news_clean.csv` is not loaded: it repeats article text and sentiment that `news_articles_sentiment.csv` already holds. |
+| Why is there no daily news table? | Articles are not daily per ticker (KO about 1 per day on average, TSLA about 21, with uneven spread). News is stored per article-ticker (`fact_news`), summarised per ticker-month (`fact_news_monthly`), and turned into trailing 5- and 20-day windows only inside the machine learning features. |
+| How do news and prices meet? | Through `reaction_date`: the first trading day the market could react (New York time; at or after 16:00, weekends and holidays roll to the next trading day). `fact_news` carries the stock's return on that day and the day after. |
+| Which volatility is used? | `vol_20d_ann` (annualized standard deviation of the last 20 daily returns) for time series, and `annualized_volatility` in `risk_metrics` for the whole 2021-2025 period. The 30-day and 63-day versions stay inside notebooks. |
+| Which events count? | Earnings announcements and 8-K filings. An 8-K with item `2.02` duplicates its earnings event and is excluded from event measures. |
+| Who owns what? | P1 market and event reaction; P2 collection (SPY), news, companies, events, fundamentals, machine learning; P3 risk, correlation, portfolios; P4 warehouse and Power BI. |
+| Data cutoff | Prices end on 2025-12-30. Articles run to 2025-12-31. This is documented, not corrected. |
 
-## 2. Data model
+## 2. Loading architecture
 
 ```
-                              companies
-                              PK: ticker
-                                  |
-      +---------------+-----------+-----------+---------------+
-      |               |                       |               |
- market_prices   news_tickers              events       fundamentals
- PK: ticker,     PK: article_id,           PK: event_id (optional)
-     date            ticker
-      |               |
-      v               v
-    risk          news_articles
- (optional,       PK: article_id
-  derived)
+Notebooks (Python)              Warehouse (SQL Server, database MarketPulseDW)                 Power BI
+------------------              ----------------------------------------------                 --------
+CSV files in data/processed --> staging.<file>  --01_staging.sql / loader-->  (all text, as is)
+                                      |
+                                      v   02_silver.sql  (cast types, keys, remove duplicates)
+                                 silver.<table>
+                                      |
+                                      v   03_gold.sql    (dimensions, facts, views)
+                                 gold.<dim_*>, gold.<fact_*>  ---------------------------> import
 ```
 
-`news_tickers.ticker` links to `companies`; `news_tickers.article_id` links to `news_articles`.
-`dim_date` (optional) links to the date columns of the fact tables (section 4).
+Files and staging tables (one loader entry per row; table name = file name):
 
-Data flow for the news tables:
+| # | File | Staging table | Producer | Status |
+|---|---|---|---|---|
+| 1 | `companies.csv` | `staging.companies` | P2 | exists |
+| 2 | `market_clean.csv` | `staging.market_clean` | P1 | exists |
+| 3 | `market_features.csv` | `staging.market_features` | P1 | exists |
+| 4 | `benchmark_prices.csv` | `staging.benchmark_prices` | P2 | new, week 6 |
+| 5 | `risk_daily.csv` | `staging.risk_daily` | P3 | new, week 6 |
+| 6 | `risk_metrics.csv` | `staging.risk_metrics` | P3 | exists, adds `beta` in week 7 |
+| 7 | `risk_monthly.csv` | `staging.risk_monthly` | P3 | rebuilt, week 6 |
+| 8 | `correlation_pairs.csv` | `staging.correlation_pairs` | P3 | new, week 7 |
+| 9 | `portfolio_weights.csv` | `staging.portfolio_weights` | P3 | new, week 7 |
+| 10 | `portfolio_daily.csv` | `staging.portfolio_daily` | P3 | new, week 7 |
+| 11 | `portfolio_metrics.csv` | `staging.portfolio_metrics` | P3 | new, week 7 |
+| 12 | `events_clean.csv` | `staging.events_clean` | P2 | exists |
+| 13 | `event_study.csv` | `staging.event_study` | P1 | new, weeks 6-7 |
+| 14 | `fundamentals_clean.csv` | `staging.fundamentals_clean` | P2 | exists |
+| 15 | `news_articles_sentiment.csv` | `staging.news_articles_sentiment` | P2 | exists |
+| 16 | `news_tickers.csv` | `staging.news_tickers` | P2 | v2 in week 6 (reload) |
+| 17 | `ml_features.csv` | `staging.ml_features` | P2 | new, week 7 |
+| 18 | `ml_predictions.csv` | `staging.ml_predictions` | P2 | new, week 8 |
+| 19 | `ml_metrics.csv` | `staging.ml_metrics` | P2 | new, week 8 |
+| 20 | `ml_feature_importance.csv` | `staging.ml_feature_importance` | P2 | new, week 8 |
+| 21 | `correlation_matrix.csv` | `staging.correlation_matrix` | P3 | exists, kept only as an audit copy |
 
-```
-Alpaca raw dataset (unchanged)
-        |
-        v
-00_alpaca_news_profile.ipynb
-        |
-        v
-02_news_cleaning_and_finbert.ipynb
-        |
-        +--> news_articles_sentiment.csv   (one row per unique article, sentiment scored once)
-        |
-        v
-03_news_ticker_mapping.ipynb
-        |
-        +--> news_tickers.csv              (one row per article-ticker association)
-        |
-        +--> news_clean.csv                (flattened, one row per article-ticker pair)
-```
+Not loaded (kept in the repository for notebooks): `news_clean.csv`, `risk_summary.csv`, `return_correlation.csv`.
 
-Power BI input files:
+Loader rules: truncate the staging table, load the whole file in one transaction, compare the row count with the CSV
+line count, write `loaded_at`. Reloading a file replaces the table; silver and gold are rebuilt by running their scripts.
 
-```
-market_prices                          ->  market_clean.csv
-news_articles + news_tickers (joined)  ->  news_clean.csv
-```
+## 3. Bronze / staging layer
 
-The warehouse should store `news_articles` and `news_tickers` separately. `news_clean.csv` can be
-imported into Power BI or exposed as a database view.
+One table per file in section 2. Every column is text (`NVARCHAR`) with the same name as in the CSV, plus `loaded_at`.
+No keys, no constraints. Reason: a load can never fail on a data type, and staging always equals the file.
 
-## 3. Tables
+## 4. Silver layer
 
-Data types use generic names. The Power BI type is shown where it differs.
+Typed, keyed, de-duplicated copies. Silver table = staging table name, in schema `silver`, except where noted.
+Primary key (PK) and foreign key (FK) columns:
 
-### 3.1 `companies` (dimension)
+| Silver table | Grain | PK | FK |
+|---|---|---|---|
+| `companies` | company | `ticker` | |
+| `market_clean` | ticker and trading day | `ticker`, `date` | `ticker` -> `companies` |
+| `market_features` | ticker and trading day | `ticker`, `date` | `ticker` -> `companies` |
+| `benchmark_prices` | symbol and trading day | `symbol`, `date` | |
+| `risk_daily` | ticker and trading day | `ticker`, `date` | `ticker` -> `companies` |
+| `risk_metrics` | ticker (whole period) | `ticker` | `ticker` -> `companies` |
+| `risk_monthly` | ticker and month | `ticker`, `month_end` | `ticker` -> `companies` |
+| `correlation_pairs` | pair, window, date | `ticker_a`, `ticker_b`, `window_type`, `as_of_date` | both tickers -> `companies` |
+| `portfolio_weights` | portfolio and ticker | `portfolio_id`, `ticker` | `ticker` -> `companies` |
+| `portfolio_daily` | portfolio and day | `portfolio_id`, `date` | |
+| `portfolio_metrics` | portfolio | `portfolio_id` | |
+| `events_clean` | event | `event_id` | `ticker` -> `companies` |
+| `event_study` | event (not item 2.02) | `event_id` | `event_id` -> `events_clean` |
+| `fundamentals_clean` | ticker and quarter | `ticker`, `period_end` | `ticker` -> `companies` |
+| `news_articles_sentiment` | article | `article_id` | |
+| `news_tickers` | article and ticker | `article_id`, `ticker` | `article_id` -> `news_articles_sentiment`; `ticker` -> `companies` |
+| `ml_features` | ticker and day | `ticker`, `date` | `ticker` -> `companies` |
+| `ml_predictions` | model, ticker, day | `model_name`, `ticker`, `date` | `ticker` -> `companies` |
+| `ml_metrics` | model, split, metric | `model_name`, `split`, `metric` | |
+| `ml_feature_importance` | model and feature | `model_name`, `feature` | |
+
+### Column dictionary of the existing silver tables
+
+The tables below are unchanged from the earlier model except `news_tickers` (new columns) and `news_clean` (not loaded).
+
+#### companies
 
 One row per company. Small, static, and built by hand from the ticker list plus the SEC ticker map.
 The ten rows are the project tickers listed in section 1.
 
-<<<<<<< Updated upstream
 | Column | Data type | Key | Description |
 |---|---|---|---|
 | `ticker` | string | **PK** | Uppercase stock symbol, for example `AAPL` |
@@ -94,24 +116,15 @@ The ten rows are the project tickers listed in section 1.
 | `industry` | string | | Industry within the sector, for example `Semiconductors` |
 | `currency` | string | | Trading currency (`USD` for all ten companies) |
 | `cik` | integer | | SEC Central Index Key, used to pull fundamentals and 8-K filings |
-=======
-| Column           | Data type | Key          | Description                                                                  |
-| ---------------- | --------- | ------------ | ---------------------------------------------------------------------------- |
-| `ticker`       | string    | **PK** | Stock symbol, for example `AAPL`                                           |
-| `company_name` | string    |              | Full company name                                                            |
-| `sector`       | string    |              | Sector used for grouping (Technology, Finance, Healthcare, Energy, Consumer) |
-| `cik`          | integer   |              | SEC Central Index Key, used to pull fundamentals and 8-K filings             |
->>>>>>> Stashed changes
 
 Source: the team's company table, built by `04_companies_dimension.ipynb`. `cik` comes from `https://www.sec.gov/files/company_tickers.json`.
 Output: `companies.csv`.
 `XOM` keeps its original CIK (34088), the one its 2021-2025 filings are under, even though the SEC ticker file now lists a different CIK after a 2026 corporate change. Use the original CIK when pulling fundamentals and 8-K filings for that period.
 
-### 3.2 `market_prices` (fact), exported as `market_clean.csv`
+#### market_clean (file `market_clean.csv`)
 
 One row per stock per trading day.
 
-<<<<<<< Updated upstream
 | Column | Data type | Key | Description |
 |---|---|---|---|
 | `ticker` | string | **PK (part 1)**, FK -> `companies.ticker` | Stock symbol |
@@ -123,28 +136,14 @@ One row per stock per trading day.
 | `volume` | integer | | Shares traded |
 | `return` | decimal | | Return for the trading day, as defined by Person 1. Empty on the first day of each stock |
 | `next_day_return` | decimal | | Return of the following trading day, if retained. Empty on the last day of each stock |
-=======
-| Column              | Data type | Key                                               | Description                                                                                          |
-| ------------------- | --------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `ticker`          | string    | **PK (part 1)**, FK -> `companies.ticker` | Stock symbol                                                                                         |
-| `date`            | date      | **PK (part 2)**                             | Trading day                                                                                          |
-| `open`            | decimal   |                                                   | Opening price (adjusted)                                                                             |
-| `high`            | decimal   |                                                   | Highest price of the day                                                                             |
-| `low`             | decimal   |                                                   | Lowest price of the day                                                                              |
-| `close`           | decimal   |                                                   | Closing price (adjusted for splits and dividends)                                                    |
-| `volume`          | integer   |                                                   | Shares traded                                                                                        |
-| `return`          | decimal   |                                                   | Percentage change of `close` versus the previous trading day. Empty on the first day of each stock |
-| `next_day_return` | decimal   |                                                   | Return of the following trading day. Empty on the last day of each stock                             |
->>>>>>> Stashed changes
 
 Primary key: composite (`ticker`, `date`).
 Source: `prices.csv` and the return calculation in `final_dataset.csv`.
 
-### 3.3 `news_articles` (fact), exported as `news_articles_sentiment.csv`
+#### news_articles_sentiment (file `news_articles_sentiment.csv`)
 
 One row per unique Alpaca article. FinBERT is run once per article, before ticker expansion.
 
-<<<<<<< Updated upstream
 | Column | Data type | Key | Description |
 |---|---|---|---|
 | `article_id` | string | **PK** | Original Alpaca `id`, kept as a string. Never replace it with a row number |
@@ -166,79 +165,37 @@ One row per unique Alpaca article. FinBERT is run once per article, before ticke
 | `sentiment_text` | string | | The text that was scored (headline plus summary, or headline alone). FinBERT truncates it at 128 tokens. Kept for reproducibility |
 | `quality_missing_title` | boolean | | True if the headline was missing |
 | `quality_missing_published_at` | boolean | | True if the timestamp was missing or unparseable |
-=======
-| Column            | Data type | Key                        | Description                                                                                |
-| ----------------- | --------- | -------------------------- | ------------------------------------------------------------------------------------------ |
-| `news_id`       | integer   | **PK**               | Surrogate key, generated when cleaning (row number)                                        |
-| `ticker`        | string    | FK -> `companies.ticker` | Stock the article is tagged with                                                           |
-| `published_at`  | datetime  |                            | Publication time, parsed from the raw `published` text (for example `20240115T143000`) |
-| `date`          | date      |                            | Calendar date of `published_at`, used to link to `market_prices`                       |
-| `title`         | string    |                            | Headline                                                                                   |
-| `summary`       | string    |                            | Article summary                                                                            |
-| `source`        | string    |                            | Publisher name                                                                             |
-| `av_score`      | decimal   |                            | Alpha Vantage sentiment score for this ticker, roughly -1 to +1                            |
-| `finbert_label` | string    |                            | `positive`, `negative` or `neutral`                                                  |
-| `finbert_score` | decimal   |                            | FinBERT score from -1 to +1. Neutral is always 0                                           |
->>>>>>> Stashed changes
 
 Primary key: `article_id`. One article appears only once.
 Articles with no usable text keep null FinBERT columns. Sentiment is never invented.
 Source: raw Alpaca CSV, cleaned and scored by `02_news_cleaning_and_finbert.ipynb`.
 
-### 3.4 `news_tickers` (bridge / association table), exported as `news_tickers.csv`
+#### news_tickers (v2, file `news_tickers.csv`)
 
-One row per unique association between an article and a project ticker.
-
-| Column | Data type | Key | Description |
-|---|---|---|---|
-| `article_id` | string | **PK (part 1)**, FK -> `news_articles.article_id` | Original article identifier |
-| `ticker` | string | **PK (part 2)**, FK -> `companies.ticker` | One project ticker associated with the article |
-
-Primary key: composite (`article_id`, `ticker`). The same article can have several rows, but the same
-article-ticker pair never repeats.
-Only the ten project tickers are kept. Relevance is not inferred beyond Alpaca's ticker tags unless a
-separate relevance method is added. An article tagged `[AAPL, COST, BAC, BABA, AMZN]` produces two rows,
-`AAPL` and `AMZN`.
-Articles with no project ticker have no rows here but stay in `news_articles`.
-Source: `news_articles.symbols`, filtered and expanded by `03_news_ticker_mapping.ipynb`.
-
-### 3.5 `news_clean` (flattened export), exported as `news_clean.csv`
-
-Derived dataset, not an authoritative warehouse table. It joins `news_articles` to `news_tickers` and has
-one row per article-ticker pair.
+One row per unique association between an article and a project ticker. Version 2 adds the trading-day link.
 
 | Column | Data type | Key | Description |
 |---|---|---|---|
-| `news_id` | integer | **PK** | Row number generated after expansion (sorted by `article_id`, `ticker`). Not stable between runs, so do not use it as a permanent identifier |
-| `article_id` | string | | Original Alpaca ID. Repeats across tickers for multi-ticker articles |
-| `ticker` | string | FK -> `companies.ticker` | One project ticker per row |
-| `published_at` | datetime | | Original UTC publication timestamp |
-| `date` | date | | UTC calendar date of `published_at`. This is **not** the market-reaction date (see section 6) |
-| `title` | string | | Cleaned headline |
-| `summary` | string | | Cleaned summary |
-| `source` | string | | Source, if available |
-| `url` | string | | Original URL |
+| `article_id` | string | **PK (part 1)**, FK -> `news_articles_sentiment.article_id` | Original Alpaca ID, kept as text |
+| `ticker` | string | **PK (part 2)**, FK -> `companies.ticker` | One project ticker mentioned by the article |
+| `n_symbols_total` | integer | | How many tickers Alpaca tagged on the article. Above 3 usually means a market roundup |
 | `n_project_tickers` | integer | | How many of the ten project tickers the article mentions |
-| `n_symbols_total` | integer | | How many tickers Alpaca tagged in total. Large values usually mean a market roundup |
-| `finbert_label` | string | | Article-level label copied onto each row |
-| `finbert_positive` | decimal | | Article-level probability, copied |
-| `finbert_negative` | decimal | | Article-level probability, copied |
-| `finbert_neutral` | decimal | | Article-level probability, copied |
-| `finbert_score` | decimal | | Article-level score, copied. -1 to +1 |
+| `published_at` | datetime | | Original UTC publication time |
+| `reaction_date` | date | | First trading day the market could react. `published_at` is converted to `America/New_York`; before 16:00 on a trading day it is that day; at or after 16:00, on a weekend or on an NYSE holiday it is the next trading day |
 
-Primary key: `news_id`. Natural key: (`article_id`, `ticker`), which must be unique.
-Source: `03_news_ticker_mapping.ipynb`.
+Primary key: (`article_id`, `ticker`). Only the ten project tickers are kept; an article tagged `[AAPL, COST, BAC, BABA, AMZN]`
+produces two rows. Source: `03_news_ticker_mapping.ipynb` (v2). The sentiment of the article is article-level and is
+not ticker-specific.
 
-**Interpretation warning:** the same article-level sentiment is repeated for every ticker the article
-mentions. It is not ticker-specific sentiment. Describe it as article sentiment associated with a ticker.
-`n_project_tickers` and `n_symbols_total` let analysts down-weight or exclude multi-ticker articles.
+`news_clean.csv` (the flattened export) is not loaded into the warehouse. It remains a notebook convenience file.
 
-### 3.6 `events` (fact)
+#### Existing tables, continued
+
+#### events_clean (file `events_clean.csv`)
 
 One row per company event. Earnings announcements and 8-K filings share one table, separated by `event_type`.
 Columns that do not apply to an event type are left empty.
 
-<<<<<<< Updated upstream
 | Column | Data type | Key | Description |
 |---|---|---|---|
 | `event_id` | integer | **PK** | Surrogate key, generated when cleaning |
@@ -252,25 +209,7 @@ Columns that do not apply to an event type are left empty.
 | `surprise_pct` | decimal | | Earnings only. Surprise in percent |
 | `items` | string | | 8-K only. Item codes such as `2.02`, if available |
 | `items_description` | string | | 8-K only. Plain-English description of the items, if available |
-<<<<<<< Updated upstream
 | `accession_number` | string | | 8-K only. SEC accession number, the unique ID of the filing (kept for traceability) |
-=======
-=======
-| Column                | Data type | Key                        | Description                                                           |
-| --------------------- | --------- | -------------------------- | --------------------------------------------------------------------- |
-| `event_id`          | integer   | **PK**               | Surrogate key, generated when cleaning                                |
-| `ticker`            | string    | FK -> `companies.ticker` | Stock symbol                                                          |
-| `event_type`        | string    |                            | `earnings` or `8-K`                                               |
-| `event_date`        | date      |                            | `announce_date` for earnings, `filing_date` for 8-K               |
-| `reaction_date`     | date      |                            | First trading day the market can react. Equals `event_date` for 8-K |
-| `after_close`       | boolean   |                            | Earnings only. True if announced after 4 PM                           |
-| `eps_estimate`      | decimal   |                            | Earnings only. Expected EPS                                           |
-| `eps_actual`        | decimal   |                            | Earnings only. Reported EPS                                           |
-| `surprise_pct`      | decimal   |                            | Earnings only. Surprise in percent                                    |
-| `items`             | string    |                            | 8-K only. Item codes such as `2.02`                                 |
-| `items_description` | string    |                            | 8-K only. Plain-English description of the items                      |
->>>>>>> Stashed changes
->>>>>>> Stashed changes
 
 Primary key: `event_id` (generated 1..n after sorting by date, ticker, type). Natural keys: (`ticker`, `event_date`)
 for earnings and `accession_number` for 8-K.
@@ -284,11 +223,10 @@ events. Two raw earnings timestamps were corrected to after-close (`AMZN` 2024-0
 list is in the notebook (`TIMING_OVERRIDES`). `eps_estimate` and `eps_actual` are Yahoo's split-adjusted figures
 and are not comparable with `fundamentals.eps_diluted`, which is as filed.
 
-### 3.7 `fundamentals` (optional)
+#### fundamentals_clean (file `fundamentals_clean.csv`)
 
 One row per company per fiscal quarter.
 
-<<<<<<< Updated upstream
 | Column | Data type | Key | Description |
 |---|---|---|---|
 | `ticker` | string | **PK (part 1)**, FK -> `companies.ticker` | Stock symbol |
@@ -300,19 +238,6 @@ One row per company per fiscal quarter.
 | `total_assets` | decimal | | Total assets (USD) |
 | `equity` | decimal | | Stockholders' equity (USD) |
 | `profit_margin` | decimal | | `net_income / revenue` |
-=======
-| Column            | Data type | Key                                               | Description                    |
-| ----------------- | --------- | ------------------------------------------------- | ------------------------------ |
-| `ticker`        | string    | **PK (part 1)**, FK -> `companies.ticker` | Stock symbol                   |
-| `period_end`    | date      | **PK (part 2)**                             | Last day of the fiscal quarter |
-| `filing_date`   | date      |                                                   | Day the numbers became public  |
-| `revenue`       | decimal   |                                                   | Quarterly revenue (USD)        |
-| `net_income`    | decimal   |                                                   | Quarterly net income (USD)     |
-| `eps_diluted`   | decimal   |                                                   | Diluted EPS (USD per share)    |
-| `total_assets`  | decimal   |                                                   | Total assets (USD)             |
-| `equity`        | decimal   |                                                   | Stockholders' equity (USD)     |
-| `profit_margin` | decimal   |                                                   | `net_income / revenue`       |
->>>>>>> Stashed changes
 
 Primary key: composite (`ticker`, `period_end`).
 Source: `company_fundamentals.csv`, cleaned by `06_fundamentals_cleaning.ipynb`. Output: `fundamentals_clean.csv`.
@@ -322,131 +247,169 @@ most of 2021-2022. A few `JNJ` rows mix an original filing with a later re-repor
 than the first publication of some values (conservative on purpose). Margins above 100% are real one-off items
 (`JNJ` 2023-Q3, the Kenvue separation gain).
 
-### 3.8 `risk` (optional, derived)
 
-Calculated from `market_prices`. This table is a proposal and is not produced by the notebooks yet.
-Define the grain before implementing it: daily rolling risk and period-level risk are different grains.
+### New silver tables
 
-| Column             | Data type | Key                                               | Description                                                    |
-| ------------------ | --------- | ------------------------------------------------- | -------------------------------------------------------------- |
-| `ticker`         | string    | **PK (part 1)**, FK -> `companies.ticker` | Stock symbol                                                   |
-| `date`           | date      | **PK (part 2)**                             | Trading day                                                    |
-| `volatility_30d` | decimal   |                                                   | Standard deviation of `return` over the last 30 trading days |
-| `max_drawdown`   | decimal   |                                                   | Largest drop from a running peak up to this date               |
+| Table | Columns (all typed in silver) | Notes |
+|---|---|---|
+| `benchmark_prices` | `symbol`, `date`, `close`, `return` | `SPY`; same dates and price adjustment as `market_clean`; collected by P2 |
+| `risk_daily` | `ticker`, `date`, `vol_20d_ann`, `vol_63d_ann`, `running_peak`, `drawdown` | `vol_*_ann` = std of daily returns x sqrt(252); `drawdown` = close / running_peak - 1 |
+| `risk_metrics` | `ticker`, `daily_volatility`, `annualized_volatility`, `max_drawdown`, `sharpe_ratio`, `var_95_hist`, `var_95_param`, `var_99_hist`, `var_99_param`, `beta`, `cvar_95` | Whole 2021-2025 period; Sharpe uses a risk-free rate of 0; `beta` and `cvar_95` are added in week 7 |
+| `risk_monthly` | `ticker`, `month_end`, `monthly_return`, `vol_20d_ann`, `drawdown_eom`, `max_drawdown_in_month` | Rebuilt from daily data; replaces the 30-day and running-minimum columns |
+| `correlation_pairs` | `ticker_a`, `ticker_b`, `window_type`, `as_of_date`, `correlation` | `window_type` is `full` or `rolling_60d`; both orders and the diagonal are stored |
+| `portfolio_weights` | `portfolio_id`, `ticker`, `weight` | Weights of one portfolio sum to 1 |
+| `portfolio_daily` | `portfolio_id`, `date`, `daily_return`, `value_index`, `drawdown` | `value_index` starts at 100 |
+| `portfolio_metrics` | `portfolio_id`, `portfolio_name`, `ann_return`, `ann_vol`, `sharpe`, `max_drawdown`, `var_95_hist` | Portfolios: `equal_weight`, `defensive`, `growth`, `min_variance` |
+| `event_study` | `event_id`, `ticker`, `event_type`, `reaction_date`, `ret_m1`, `ret_d0`, `ret_p1`, `ret_p2`, `abn_d0`, `car_m1_p1`, `volume_ratio_d0`, `surprise_pct` | Earnings and 8-K without item 2.02. `abn_d0` = `ret_d0` minus the SPY return the same day; `car_m1_p1` = sum of abnormal returns on days -1, 0, +1; `volume_ratio_d0` = day-0 volume / mean of the previous 20 days |
+| `ml_features` | `ticker`, `date`, `split`, `target_vol_5d`, price, risk, market, news and event features | See section 5.4; one row per ticker and trading day |
+| `ml_predictions` | `model_name`, `ticker`, `date`, `split`, `y_true`, `y_pred` | Models: two baselines, `ridge`, `gbm`, `gbm_no_news` |
+| `ml_metrics` | `model_name`, `split`, `metric`, `value` | RMSE, MAE, R-squared |
+| `ml_feature_importance` | `model_name`, `feature`, `importance`, `rank` | Permutation importance on the test split |
 
-Primary key: composite (`ticker`, `date`).
+`market_features` keeps the columns of the existing file: `ticker`, `date`, `open`, `high`, `low`, `close`, `volume`, `return`,
+`cumulative_return`, `ma20`, `ma50`, `ma200`, `rolling_volatility`, `volume_change`, `volume_ma20`.
 
-### 3.9 `dim_date` (optional)
+## 5. Gold layer: star schema
 
-One row per calendar date, so Power BI can filter news, prices and events with one shared calendar.
+Dimensions describe, facts measure. Every fact links to `dim_company` by `ticker` and to `dim_date` by a date key (the
+number `YYYYMMDD`, for example `20250102`).
 
-| Column | Data type | Key | Description |
+```mermaid
+erDiagram
+    dim_company ||--o{ fact_market_daily : ticker
+    dim_company ||--o{ fact_risk_summary : ticker
+    dim_company ||--o{ fact_risk_monthly : ticker
+    dim_company ||--o{ fact_news : ticker
+    dim_company ||--o{ fact_event : ticker
+    dim_company ||--o{ fact_fundamentals : ticker
+    dim_company ||--o{ fact_ml_prediction : ticker
+    dim_company ||--o{ fact_portfolio_weight : ticker
+    dim_company ||--o{ fact_correlation : ticker_a
+    dim_date ||--o{ fact_market_daily : date_key
+    dim_date ||--o{ fact_risk_monthly : month_end_date_key
+    dim_date ||--o{ fact_news : reaction_date_key
+    dim_date ||--o{ fact_event : reaction_date_key
+    dim_date ||--o{ fact_portfolio_daily : date_key
+    dim_date ||--o{ fact_ml_prediction : date_key
+    dim_date ||--o{ fact_correlation : as_of_date_key
+    dim_article ||--o{ fact_news : article_id
+    dim_portfolio ||--o{ fact_portfolio_daily : portfolio_id
+    dim_portfolio ||--o{ fact_portfolio_weight : portfolio_id
+```
+
+`fact_news_monthly` is a view over `fact_news` (one row per ticker and month). `fact_news` has a second date link,
+`published_date_key`; keep it inactive in Power BI and use `reaction_date_key`. `fact_correlation` has a second ticker,
+`ticker_b`; keep that relationship inactive and use `USERELATIONSHIP` in a measure.
+
+### 5.1 Dimensions
+
+| Table | Grain | Key | Columns | Built from |
+|---|---|---|---|---|
+| `dim_company` | company | `ticker` | `company_name`, `sector`, `industry`, `currency`, `cik` | `silver.companies` |
+| `dim_date` | calendar day, 2021-01-01 to 2025-12-31 | `date_key` | `date`, `year`, `quarter`, `month_number`, `month_name`, `year_month`, `week_start`, `is_trading_day`, `is_month_end_trading_day` | generated in SQL; `is_trading_day` true if the date exists in `silver.market_clean` |
+| `dim_article` | article | `article_id` | `published_at` (UTC), `title`, `summary`, `source`, `author`, `url` | `silver.news_articles_sentiment` |
+| `dim_portfolio` | portfolio | `portfolio_id` | `portfolio_name`, `ann_return`, `ann_vol`, `sharpe`, `max_drawdown`, `var_95_hist` | `silver.portfolio_metrics` |
+
+### 5.2 Facts
+
+| Table | Grain | Key | Columns | Built from |
+|---|---|---|---|---|
+| `fact_market_daily` | ticker and trading day | `ticker`, `date_key` | `open`, `high`, `low`, `close`, `volume`, `return`, `next_day_return`, `cumulative_return`, `ma20`, `ma50`, `ma200`, `volume_change`, `volume_ma20`, `vol_20d_ann`, `vol_63d_ann`, `drawdown`, `benchmark_return`, `excess_return` | `silver.market_clean` join `market_features`, `risk_daily` and `benchmark_prices` on ticker and date |
+| `fact_risk_summary` | ticker (period 2021-2025) | `ticker` | `daily_volatility`, `annualized_volatility`, `max_drawdown`, `sharpe_ratio`, `var_95_hist`, `var_95_param`, `var_99_hist`, `var_99_param`, `beta`, `cvar_95` | `silver.risk_metrics` |
+| `fact_risk_monthly` | ticker and month | `ticker`, `month_end_date_key` | `monthly_return`, `vol_20d_ann`, `drawdown_eom`, `max_drawdown_in_month` | `silver.risk_monthly` |
+| `fact_correlation` | ticker pair, window, date | `ticker_a`, `ticker_b`, `window_type`, `as_of_date_key` | `correlation`, `same_sector` | `silver.correlation_pairs` join `dim_company` |
+| `fact_portfolio_daily` | portfolio and day | `portfolio_id`, `date_key` | `daily_return`, `value_index`, `drawdown` | `silver.portfolio_daily` |
+| `fact_portfolio_weight` | portfolio and ticker | `portfolio_id`, `ticker` | `weight` | `silver.portfolio_weights` |
+| `fact_news` | article and ticker | `article_id`, `ticker` | `published_date_key`, `reaction_date_key`, `finbert_label`, `finbert_positive`, `finbert_negative`, `finbert_neutral`, `finbert_score`, `n_symbols_total`, `n_project_tickers`, `is_focused` (`n_symbols_total` <= 3), `ret_reaction_day`, `ret_next_day` | `silver.news_tickers` join `news_articles_sentiment`; returns from `fact_market_daily` on (`ticker`, `reaction_date`); `ret_next_day` = `next_day_return` of that row. Null when the reaction date has no price (for example after 2025-12-30) |
+| `fact_news_monthly` (view) | ticker and month | `ticker`, `year_month` | `n_articles`, `n_focused`, `avg_score`, `avg_score_focused`, `pos_share`, `neu_share`, `neg_share` | grouped from `fact_news` by `year_month` of the reaction date |
+| `fact_event` | event | `event_id` | `ticker`, `event_type`, `event_date_key`, `reaction_date_key`, `after_close`, `eps_estimate`, `eps_actual`, `surprise_pct`, `items`, `items_description`, `accession_number`, `is_earnings_duplicate` (8-K with item 2.02), `ret_m1`, `ret_d0`, `ret_p1`, `ret_p2`, `abn_d0`, `car_m1_p1`, `volume_ratio_d0` | `silver.events_clean` left join `event_study` on `event_id` |
+| `fact_fundamentals` | ticker and quarter | `ticker`, `period_end_date_key` | `filing_date_key`, `revenue`, `net_income`, `eps_diluted`, `total_assets`, `equity`, `profit_margin` | `silver.fundamentals_clean` |
+| `fact_ml_prediction` | model, ticker, day | `model_name`, `ticker`, `date_key` | `split`, `y_true`, `y_pred` | `silver.ml_predictions` |
+| `fact_ml_metric` | model, split, metric | `model_name`, `split`, `metric` | `value` | `silver.ml_metrics` |
+| `fact_ml_importance` | model and feature | `model_name`, `feature` | `importance`, `rank` | `silver.ml_feature_importance` |
+
+### 5.3 News versus market in the star schema
+
+Sentiment is compared with returns at article level: each row of `fact_news` already holds the return on its reaction day
+and the day after, so no daily news table and no many-to-many relationship is needed. Group `fact_news` by sentiment bucket
+to see the average return, with and without roundups (`is_focused`). Monthly views group by `year_month`.
+
+### 5.4 Machine learning features (table `ml_features`, silver only)
+
+Task: predict `target_vol_5d`, the annualized standard deviation of daily returns on days t+1 to t+5. Row t contains only
+information known at the close of day t.
+
+| Group | Columns |
+|---|---|
+| Keys and split | `ticker`, `date`, `split` (`train` 2021-2023, `valid` 2024, `test` 2025) |
+| Target (never an input) | `target_vol_5d` |
+| Recent moves | `ret_1d`, `ret_5d`, `ret_21d`, `abs_ret_1d` |
+| Recent risk | `vol_20d_ann`, `vol_63d_ann`, `vol_ratio_20_63`, `drawdown` |
+| Activity | `volume_ratio_20d`, `dist_ma20`, `dist_ma50` |
+| Market | `spy_ret_5d`, `spy_vol_20d` |
+| News (reaction date on or before t) | `news_count_5d`, `news_count_20d`, `sent_mean_5d`, `sent_mean_20d`, `sent_neg_share_20d`, and the same with focused articles only |
+| Events | `days_to_next_earnings`, `days_since_last_earnings`, `earnings_in_next_5d` |
+| Company | `ticker` as a category |
+
+## 6. Relationships and Power BI
+
+All relationships are single direction, dimension to fact. Power BI imports the `gold` tables and view only, with the
+relationships of the diagram. Keep all measures in a `_Measures` table. Mark `dim_date` as the date table and turn off auto
+date/time.
+
+| Page | Tables used |
+|---|---|
+| Overview | `fact_market_daily`, `fact_risk_summary`, `fact_portfolio_daily`, `dim_company`, `dim_date` |
+| Market | `fact_market_daily` |
+| Risk | `fact_market_daily`, `fact_risk_summary`, `fact_risk_monthly` |
+| Correlation and Portfolio | `fact_correlation`, `fact_portfolio_daily`, `fact_portfolio_weight`, `dim_portfolio` |
+| News and Sentiment | `fact_news_monthly`, `fact_news`, `dim_article` |
+| Events | `fact_event`, `fact_market_daily` |
+| ML Outlook | `fact_ml_prediction`, `fact_ml_metric`, `fact_ml_importance` |
+
+## 7. Data quality rules
+
+1. Every file is loaded to staging first; staging row count equals the CSV line count. Silver row count equals staging
+   (after documented de-duplication). Gold fact row counts equal their silver source (checked after each build).
+2. Uniqueness: every primary key in section 4 is unique.
+3. Referential integrity: every `ticker` exists in `dim_company`; every date key exists in `dim_date`; every
+   `news_tickers.article_id` exists in `news_articles_sentiment`.
+4. `ticker` is upper case everywhere. Prices are dividend-adjusted closes; `benchmark_prices` uses the same convention.
+5. `reaction_date` is always a trading day and never earlier than the New York publication date.
+6. Every non-null `finbert_score` is between -1 and +1; the three FinBERT probabilities sum to 1.
+7. Sentiment is article-level, not ticker-specific. Roundups (`n_symbols_total` above 3) are reported separately.
+8. A month with few articles is not a month with zero news. Compare news counts within one ticker, not across tickers.
+9. Expected empty values: `return` on a ticker's first day; `next_day_return` on its last day; `ma20`, `ma50`, `ma200`,
+   `vol_20d_ann`, `vol_63d_ann` during warm-up; `beta` and `ret_*` where no price exists; fundamentals gaps for banks.
+10. Volatility is the annualized standard deviation of daily returns; Sharpe uses a risk-free rate of 0; drawdown is measured
+    from the running peak; VaR is a positive loss.
+11. Fundamentals are joined by `filing_date`, never by `period_end`.
+12. Do not count earnings twice: 8-K rows with item `2.02` are flagged `is_earnings_duplicate` and have no event-study columns.
+13. Machine learning: no feature uses data after day t; rolling windows end at t; the split is chronological; any scaling or
+    filling is fitted on the train split only.
+14. Correlation does not establish causation. Say so on the News and Events pages.
+15. Prices end on 2025-12-30; this is stated on the Overview page and in the report.
+
+## 8. Analytical questions and the tables that answer them
+
+| Id | Question | Grain | Gold tables |
 |---|---|---|---|
-| `date` | date | **PK** | Calendar date. Add year, month, quarter and similar attributes as needed |
+| Q1 | How did each stock perform in 2021-2025, and in which years? | ticker, day, year | `fact_market_daily` |
+| Q2 | Which stocks are riskiest, and did risk change over time? | ticker; ticker and day; ticker and month | `fact_risk_summary`, `fact_market_daily`, `fact_risk_monthly` |
+| Q3 | How correlated are the stocks, and which mixes lower risk? | ticker pair; portfolio and day | `fact_correlation`, `fact_portfolio_daily`, `dim_portfolio` |
+| Q4 | How strongly does each stock follow the market, and how bad is a bad day? | ticker | `fact_risk_summary` |
+| Q5 | How much news does each company get, and how positive is it? | ticker and month | `fact_news_monthly` |
+| Q6 | Do returns differ after positive or negative news? | article and ticker | `fact_news` |
+| Q7 | How much do stocks move around earnings and 8-K filings? | event | `fact_event` |
+| Q8 | Can price, news and event information predict next-week volatility? | ticker and day | `fact_ml_prediction`, `fact_ml_metric`, `fact_ml_importance` |
+| Q9 (optional) | Do fundamentals line up with performance? | ticker and quarter | `fact_fundamentals` |
 
-Primary key: `date`. Built in Power BI or generated once for the project period.
+## 9. What changed from v3
 
-## 4. Relationships
-
-<<<<<<< Updated upstream
-| From (many) | To (one) | Join column | Cardinality |
-|---|---|---|---|
-| `market_prices.ticker` | `companies.ticker` | `ticker` | many-to-one |
-| `news_tickers.ticker` | `companies.ticker` | `ticker` | many-to-one |
-| `news_tickers.article_id` | `news_articles.article_id` | `article_id` | many-to-one |
-| `events.ticker` | `companies.ticker` | `ticker` | many-to-one |
-| `fundamentals.ticker` | `companies.ticker` | `ticker` | many-to-one |
-| `risk` (`ticker`, `date`) | `market_prices` (`ticker`, `date`) | `ticker` + `date` | one-to-one, only if `risk` has exactly one row per ticker and date |
-| `market_prices.date` | `dim_date.date` | `date` | many-to-one |
-| `news_clean.date` | `dim_date.date` | `date` | many-to-one, after the date convention is defined |
-| `events.reaction_date` | `dim_date.date` | `date` | many-to-one |
-=======
-| From (many)                     | To (one)                                 | Join column           | Cardinality |
-| ------------------------------- | ---------------------------------------- | --------------------- | ----------- |
-| `market_prices.ticker`        | `companies.ticker`                     | `ticker`            | many-to-one |
-| `news.ticker`                 | `companies.ticker`                     | `ticker`            | many-to-one |
-| `events.ticker`               | `companies.ticker`                     | `ticker`            | many-to-one |
-| `fundamentals.ticker`         | `companies.ticker`                     | `ticker`            | many-to-one |
-| `risk` (`ticker`, `date`) | `market_prices` (`ticker`, `date`) | `ticker` + `date` | one-to-one  |
->>>>>>> Stashed changes
-
-Notes on the links between the fact tables:
-
-- News and `market_prices` do not link directly. Both link to `companies`, and both carry a `date`.
-  Do not join raw article rows to daily prices and then sum prices or volumes: several articles on one day
-  would multiply the market rows.
-- To compare sentiment with returns, first aggregate news to one row per `ticker` and `date`
-  (`news_count`, `mean_sentiment`, `positive_count`, `negative_count`, `neutral_count`) and then join that
-  to `market_prices`.
-- `events.reaction_date` joins to `market_prices.date` for event studies.
-- `fundamentals` attaches to `market_prices` by **latest `filing_date` on or before `date`**, not by exact date.
-- For the flattened `news_clean.csv`, `ticker` links to `companies.ticker` and `date` can link to `dim_date.date`.
-  Do not create a direct many-to-many relationship between news and prices.
-
-## 5. What Power BI receives
-
-<<<<<<< Updated upstream
-| File | Table | Grain | Status |
-|---|---|---|---|
-| `market_clean.csv` | `market_prices` | one row per ticker and trading day | Required |
-| `news_clean.csv` | `news_clean` | one row per article-ticker pair | Required (simple model) |
-| `companies.csv` | `companies` | one row per company | Recommended |
-| `events_clean.csv` | `events` | one row per earnings or 8-K event | Recommended |
-| `news_articles_sentiment.csv` | `news_articles` | one row per unique article | Optional (normalized model, auditing) |
-| `news_tickers.csv` | `news_tickers` | one row per article-ticker pair | Optional (normalized model) |
-<<<<<<< Updated upstream
-| `fundamentals_clean.csv` | `fundamentals` | one row per ticker and fiscal quarter | Optional |
-=======
-=======
-| File                 | Table             | Status      |
-| -------------------- | ----------------- | ----------- |
-| `market_clean.csv` | `market_prices` | Required    |
-| `news_clean.csv`   | `news`          | Required    |
-| `companies.csv`    | `companies`     | Recommended |
-| `events_clean.csv` | `events`        | Recommended |
->>>>>>> Stashed changes
->>>>>>> Stashed changes
-
-Power BI setup:
-
-1. Import the files above.
-2. Create relationships from `companies[ticker]` (one side) to the `ticker` column of each other table
-   (many side), single direction.
-3. Add a `dim_date` table (a calendar table) and link `market_prices[date]`, `news_clean[date]` and
-   `events[reaction_date]` to it. This is the standard way to analyse news and prices together without a
-   direct many-to-many link.
-4. Without `companies.csv`, the model has no shared dimension, so slicers by company or sector will not filter
-   all tables at once.
-5. For the normalized news model, import `news_articles_sentiment.csv` and `news_tickers.csv` instead of
-   `news_clean.csv` and link `news_articles[article_id]` to `news_tickers[article_id]`.
-6. Do not use `news_clean.csv` and the normalized news tables in the same visuals without a deliberate model.
-   Mixing them double counts articles.
-
-## 6. Data quality rules
-
-1. Days with no news have no row in the news tables. Do not fill them with 0, because 0 is also a neutral
-   article's score, and do not fill them with a neutral label.
-2. Monthly article counts and coverage must be documented. The earlier raw CSV had months with no saved
-   articles, so a missing month is not a month with zero news. Every project ticker should have articles in
-   every year, otherwise investigate the collection first.
-3. Keep the original `published_at` in UTC and never overwrite it. News published after market close
-   (4 PM New York time), on weekends or on holidays belongs to the next trading day. Derive a separate
-   market-reaction date with a documented New York trading-calendar rule. The current notebooks do not apply
-   this rule yet, and `news_clean.date` is only the UTC calendar date.
-4. Keep `ticker` in upper case everywhere so joins match.
-5. Uniqueness: `companies.ticker`, `market_prices` (`ticker`, `date`), `news_articles.article_id`,
-   `news_tickers` (`article_id`, `ticker`) and `news_clean` (`article_id`, `ticker`) must each be unique.
-6. Referential integrity: every `news_tickers.article_id` exists in `news_articles`, and every
-   `news_tickers.ticker` exists in `companies`.
-7. Every non-null `finbert_score` is within -1 to +1, and the three FinBERT probabilities sum to 1.
-8. Sentiment is article-level. Report it that way unless a ticker-specific model is added.
-9. Use lagged sentiment or clearly defined event windows when comparing sentiment with later returns.
-   Correlation does not establish causation.
-10. Fundamentals must be joined by `filing_date`, never by `period_end`, to avoid look-ahead bias.
-11. Missing `source`, summary or content stays null when genuinely unavailable. Values are never invented.
-12. Empty values are expected in `return` (first day), `next_day_return` (last day) and some fundamentals
-    columns (banks).
-13. The news notebooks were tested on synthetic data only and have not been run end to end on the final
-    dataset, so confirm the column names against real output before building the Power BI model.
-14. The events and fundamentals notebooks were run on the actual raw files (844 events, 192 fundamentals rows).
-15. Do not count earnings twice: each earnings event has a matching 8-K with item `2.02`.
+- Loading is staging-first for all 21 files; gold is built in SQL from silver.
+- Star schema in gold (four dimensions, nine fact tables and a monthly news view) replaces the single wide table of v3.
+- Removed: `news_daily` and the wide `fact_ticker_day` (news is not daily per ticker); `news_clean.csv` as a warehouse input.
+- Kept and extended: `news_tickers.csv` (adds `n_symbols_total`, `n_project_tickers`, `published_at`, `reaction_date`).
+- Existing files are reused instead of rebuilt: `market_features.csv`, `risk_metrics.csv` (adds `beta`), `risk_monthly.csv`
+  (rebuilt with consistent definitions).
+- Owners changed: SPY collection and the machine learning model belong to P2; the event study belongs to P1.

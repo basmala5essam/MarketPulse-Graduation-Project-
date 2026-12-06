@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gold Layer Star Schema — Full ER Diagram</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card-bg: #1e293b;
+    --border: #334155;
+    --dim-header: #0284c7;
+    --fact-header: #0d9488;
+    --view-header: #7c3aed;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --pk: #fbbf24;
+    --fk: #38bdf8;
+    --uq: #a78bfa;
+    --line-highlight: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    overflow-x: auto;
+  }
+  header {
+    background: #0b1120;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 {
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+  header p {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .legend {
+    display: flex;
+    gap: 12px;
+    font-size: 0.78rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .badge {
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 0.68rem;
+  }
+  .badge-dim { background: var(--dim-header); color: #fff; }
+  .badge-fact { background: var(--fact-header); color: #fff; }
+  .badge-view { background: var(--view-header); color: #fff; }
+  .badge-pk { background: rgba(251,191,36,0.18); color: var(--pk); border: 1px solid rgba(251,191,36,0.4); }
+  .badge-fk { background: rgba(56,189,248,0.18); color: var(--fk); border: 1px solid rgba(56,189,248,0.4); }
+  .badge-uq { background: rgba(167,139,250,0.18); color: var(--uq); border: 1px solid rgba(167,139,250,0.4); }
+
+  .canvas-wrapper {
+    position: relative;
+    width: 1960px;
+    height: 1520px;
+    margin: 20px auto;
+  }
+  svg#connections {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .table-card {
+    position: absolute;
+    width: 285px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    z-index: 10;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    cursor: pointer;
+  }
+  .table-card:hover, .table-card.active {
+    border-color: var(--line-highlight);
+    box-shadow: 0 12px 30px rgba(56, 189, 248, 0.25);
+    transform: translateY(-2px);
+    z-index: 20;
+  }
+  .table-header {
+    padding: 8px 11px;
+    border-radius: 7px 7px 0 0;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .dim .table-header { background: linear-gradient(135deg, #0369a1, #0284c7); }
+  .fact .table-header { background: linear-gradient(135deg, #0f766e, #0d9488); }
+  .view .table-header { background: linear-gradient(135deg, #5b21b6, #7c3aed); }
+  .view { border-style: dashed; }
+  .table-type {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    background: rgba(0,0,0,0.28);
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+  }
+  .columns {
+    list-style: none;
+    padding: 5px 0;
+    font-size: 0.75rem;
+  }
+  .columns li {
+    padding: 3px 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(51,65,85,0.45);
+  }
+  .columns li:last-child { border-bottom: none; }
+  .col-left {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'Consolas', 'Courier New', monospace;
+  }
+  .col-type {
+    color: var(--muted);
+    font-size: 0.68rem;
+    font-family: 'Consolas', 'Courier New', monospace;
+  }
+  .tip {
+    position: fixed;
+    bottom: 14px;
+    right: 18px;
+    background: #1e293b;
+    border: 1px solid var(--border);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    z-index: 100;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Gold Layer — Star Schema (Complete ER Diagram)</h1>
+    <p>Hover over any table or view to highlight its Foreign Key &amp; source relationships</p>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><span class="badge badge-dim">DIM</span> Dimension</div>
+    <div class="legend-item"><span class="badge badge-fact">FACT</span> Fact Table</div>
+    <div class="legend-item"><span class="badge badge-view">VIEW</span> SQL View</div>
+    <div class="legend-item"><span class="badge badge-pk">PK</span> Primary Key</div>
+    <div class="legend-item"><span class="badge badge-fk">FK</span> Foreign Key</div>
+    <div class="legend-item"><span class="badge badge-uq">UQ</span> Unique Key</div>
+  </div>
+</header>
+
+<div class="canvas-wrapper" id="canvas">
+  <svg id="connections"></svg>
+
+  <!-- DIMENSIONS (Row 1) -->
+  <div class="table-card dim" id="dim_company" style="left: 260px; top: 25px;">
+    <div class="table-header"><span>gold.dim_company</span><span class="table-type">DIM</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span> company_key</span><span class="col-type">INT IDENTITY</span></li>
+      <li><span class="col-left"><span class="badge badge-uq">UQ</span> ticker</span><span class="col-type">NVARCHAR(10)</span></li>
+      <li><span class="col-left">company_name</span><span class="col-type">NVARCHAR(150)</span></li>
+      <li><span class="col-left">sector</span><span class="col-type">NVARCHAR(50)</span></li>
+      <li><span class="col-left">industry</span><span class="col-type">NVARCHAR(100)</span></li>
+      <li><span class="col-left">currency</span><span class="col-type">NVARCHAR(10)</span></li>
+      <li><span class="col-left">cik</span><span class="col-type">INT</span></li>
+    </ul>
+  </div>
+
+  <div class="table-card dim" id="dim_date" style="left: 830px; top: 20px; width: 310px;">
+    <div class="table-header"><span>gold.dim_date</span><span class="table-type">DIM</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span> date_key</span><span class="col-type">INT (yyyymmdd)</span></li>
+      <li><span class="col-left"><span class="badge badge-uq">UQ</span> [date]</span><span class="col-type">DATE</span></li>
+      <li><span class="col-left">[year], [quarter]</span><span class="col-type">SMALLINT / TINYINT</span></li>
+      <li><span class="col-left">month_number, month_name</span><span class="col-type">TINYINT / NVARCHAR</span></li>
+      <li><span class="col-left">year_month</span><span class="col-type">CHAR(7)</span></li>
+      <li><span class="col-left">is_trading_day</span><span class="col-type">BIT</span></li>
+      <li><span class="col-left">is_month_end_trading_day</span><span class="col-type">BIT</span></li>
+    </ul>
+  </div>
+
+  <div class="table-card dim" id="dim_portfolio" style="left: 1480px; top: 40px;">
+    <div class="table-header"><span>gold.dim_portfolio</span><span class="table-type">DIM</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span> portfolio_id</span><span class="col-type">INT</span></li>
+      <li><span class="col-left">portfolio_name</span><span class="col-type">NVARCHAR(30)</span></li>
+    </ul>
+  </div>
+
+  <!-- FACTS ROW 2 (Company & Market & News & Events) -->
+  <div class="table-card fact" id="fact_market_prices" style="left: 30px; top: 360px;">
+    <div class="table-header"><span>gold.fact_market_prices</span><span class="table-type">FACT</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> company_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> date_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left">open, high, low, close</span><span class="col-type">DECIMAL(18,4)</span></li>
+      <li><span class="col-left">volume</span><span class="col-type">BIGINT</span></li>
+      <li><span class="col-left">return, next_day_return</span><span class="col-type">DECIMAL(18,6)</span></li>
+    </ul>
+  </div>
+
+  <div class="table-card fact" id="fact_market_features" style="left: 345px; top: 360px;">
+    <div class="table-header"><span>gold.fact_market_features</span><span class="table-type">FACT</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> company_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> date_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left">open, high, low, close</span><span class="col-type">DECIMAL(18,4)</span></li>
+      <li><span class="col-left">volume, volume_change</span><span class="col-type">BIGINT / DEC</span></li>
+      <li><span class="col-left">return, cumulative_return</span><span class="col-type">DECIMAL(18,6)</span></li>
+      <li><span class="col-left">ma20, ma50, ma200, vol_ma20</span><span class="col-type">DECIMAL(18,4)</span></li>
+      <li><span class="col-left">rolling_volatility</span><span class="col-type">DECIMAL(18,6)</span></li>
+    </ul>
+  </div>
+
+  <div class="table-card fact" id="fact_news_tickers" style="left: 660px; top: 360px;">
+    <div class="table-header"><span>gold.fact_news_tickers</span><span class="table-type">FACT</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span> article_id</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> company_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-fk">FK</span> published_date_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-fk">FK</span> reaction_date_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left">published_at</span><span class="col-type">DATETIME</span></li>
+      <li><span class="col-left">n_symbols_total, n_proj_tick</span><span class="col-type">INT</span></li>
+    </ul>
+  </div>
+
+  <div class="table-card fact" id="fact_article_sentiment" style="left: 975px; top: 360px;">
+    <div class="table-header"><span>gold.fact_article_sentiment</span><span class="table-type">FACT</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span> article_id</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-fk">FK</span> published_date_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left">published_at, updated_at</span><span class="col-type">DATETIME</span></li>
+      <li><span class="col-left">title, author, source, url</span><span class="col-type">NVARCHAR</span></li>
+      <li><span class="col-left">symbols, finbert_label</span><span class="col-type">NVARCHAR</span></li>
+      <li><span class="col-left">finbert_pos/neg/neu/score</span><span class="col-type">FLOAT</span></li>
+    </ul>
+  </div>
+
+  <div class="table-card fact" id="fact_events" style="left: 1290px; top: 360px;">
+    <div class="table-header"><span>gold.fact_events</span><span class="table-type">FACT</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span> event_id</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-fk">FK</span> company_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-fk">FK</span> event_date_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-fk">FK</span> reaction_date_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left">event_type, after_close</span><span class="col-type">NVARCHAR / BIT</span></li>
+      <li><span class="col-left">eps_est, eps_act, surprise%</span><span class="col-type">DECIMAL(18,4)</span></li>
+      <li><span class="col-left">items, items_desc, accession</span><span class="col-type">NVARCHAR</span></li>
+    </ul>
+  </div>
+
+  <div class="table-card fact" id="fact_benchmark_prices" style="left: 1605px; top: 360px;">
+    <div class="table-header"><span>gold.fact_benchmark_prices</span><span class="table-type">FACT</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span> benchmark_symbol</span><span class="col-type">NVARCHAR(10)</span></li>
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> date_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left">close</span><span class="col-type">DECIMAL(18,8)</span></li>
+      <li><span class="col-left">return</span><span class="col-type">DECIMAL(18,8)</span></li>
+    </ul>
+  </div>
+
+  <!-- FACTS ROW 3 (Fundamentals, Risk, Event Study, Correlation) -->
+  <div class="table-card fact" id="fact_fundamentals" style="left: 30px; top: 750px;">
+    <div class="table-header"><span>gold.fact_fundamentals</span><span class="table-type">FACT</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> company_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-pk">PK</span> period_end</span><span class="col-type">DATE</span></li>
+      <li><span class="col-left"><span class="badge badge-fk">FK</span> period_end_date_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-fk">FK</span> filing_date_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left">filing_date</span><span class="col-type">DATE</span></li>
+      <li><span class="col-left">revenue, net_income, eps</span><span class="col-type">DECIMAL(18,4)</span></li>
+      <li><span class="col-left">total_assets, equity, margin</span><span class="col-type">DECIMAL(18,4)</span></li>
+    </ul>
+  </div>
+
+  <div class="table-card fact" id="fact_risk_daily" style="left: 345px; top: 750px;">
+    <div class="table-header"><span>gold.fact_risk_daily</span><span class="table-type">FACT</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> company_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> date_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left">vol_20d_ann</span><span class="col-type">DECIMAL(18,6)</span></li>
+      <li><span class="col-left">vol_63d_ann</span><span class="col-type">DECIMAL(18,6)</span></li>
+      <li><span class="col-left">running_peak</span><span class="col-type">DECIMAL(18,6)</span></li>
+      <li><span class="col-left">drawdown</span><span class="col-type">DECIMAL(18,6)</span></li>
+    </ul>
+  </div>
+
+  <div class="table-card fact" id="fact_risk_monthly" style="left: 660px; top: 750px;">
+    <div class="table-header"><span>gold.fact_risk_monthly</span><span class="table-type">FACT</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> company_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-pk">PK</span> month_end</span><span class="col-type">DATE</span></li>
+      <li><span class="col-left"><span class="badge badge-fk">FK</span> month_end_date_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left">monthly_return</span><span class="col-type">DECIMAL(18,6)</span></li>
+      <li><span class="col-left">vol_20d_ann</span><span class="col-type">DECIMAL(18,6)</span></li>
+      <li><span class="col-left">drawdown_eom</span><span class="col-type">DECIMAL(18,6)</span></li>
+      <li><span class="col-left">max_drawdown_in_month</span><span class="col-type">DECIMAL(18,6)</span></li>
+    </ul>
+  </div>
+
+  <div class="table-card fact" id="fact_risk_summary" style="left: 975px; top: 750px;">
+    <div class="table-header"><span>gold.fact_risk_summary</span><span class="table-type">FACT</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> company_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left">daily_volatility</span><span class="col-type">DECIMAL(18,8)</span></li>
+      <li><span class="col-left">annualized_volatility</span><span class="col-type">DECIMAL(18,8)</span></li>
+      <li><span class="col-left">beta, max_drawdown, sharpe</span><span class="col-type">DECIMAL(18,8)</span></li>
+      <li><span class="col-left">var_95_hist, var_95_param</span><span class="col-type">DECIMAL(18,8)</span></li>
+      <li><span class="col-left">var_99_hist, var_99_param</span><span class="col-type">DECIMAL(18,8)</span></li>
+    </ul>
+  </div>
+
+  <div class="table-card fact" id="fact_event_study" style="left: 1290px; top: 750px;">
+    <div class="table-header"><span>gold.fact_event_study</span><span class="table-type">FACT</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span> event_id</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-fk">FK</span> company_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-fk">FK</span> reaction_date_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left">event_type</span><span class="col-type">NVARCHAR(25)</span></li>
+      <li><span class="col-left">ret_m1, ret_d0, ret_p1, ret_p2</span><span class="col-type">DECIMAL(18,6)</span></li>
+      <li><span class="col-left">volume_ratio_d0, surprise%</span><span class="col-type">DECIMAL(18,6)</span></li>
+      <li><span class="col-left">abn_d0, car_m1_p1</span><span class="col-type">DECIMAL(18,6)</span></li>
+    </ul>
+  </div>
+
+  <div class="table-card fact" id="fact_correlation_pairs" style="left: 1605px; top: 750px;">
+    <div class="table-header"><span>gold.fact_correlation_pairs</span><span class="table-type">FACT</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> company_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> peer_company_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-pk">PK</span> window_type</span><span class="col-type">NVARCHAR(15)</span></li>
+      <li><span class="col-left"><span class="badge badge-pk">PK</span> as_of_date</span><span class="col-type">DATE</span></li>
+      <li><span class="col-left"><span class="badge badge-fk">FK</span> as_of_date_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left">correlation</span><span class="col-type">DECIMAL(18,6)</span></li>
+    </ul>
+  </div>
+
+  <!-- FACTS ROW 4 (Portfolios + View) -->
+  <div class="table-card fact" id="fact_portfolio_daily" style="left: 345px; top: 1140px;">
+    <div class="table-header"><span>gold.fact_portfolio_daily</span><span class="table-type">FACT</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> portfolio_id</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> date_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left">daily_return</span><span class="col-type">DECIMAL(18,6)</span></li>
+      <li><span class="col-left">value_index</span><span class="col-type">DECIMAL(18,6)</span></li>
+      <li><span class="col-left">drawdown</span><span class="col-type">DECIMAL(18,6)</span></li>
+    </ul>
+  </div>
+
+  <div class="table-card fact" id="fact_portfolio_metrics" style="left: 660px; top: 1140px;">
+    <div class="table-header"><span>gold.fact_portfolio_metrics</span><span class="table-type">FACT</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> portfolio_id</span><span class="col-type">INT</span></li>
+      <li><span class="col-left">ann_return</span><span class="col-type">DECIMAL(18,6)</span></li>
+      <li><span class="col-left">ann_vol</span><span class="col-type">DECIMAL(18,6)</span></li>
+      <li><span class="col-left">sharpe</span><span class="col-type">DECIMAL(18,6)</span></li>
+      <li><span class="col-left">max_drawdown</span><span class="col-type">DECIMAL(18,6)</span></li>
+      <li><span class="col-left">var_95_hist</span><span class="col-type">DECIMAL(18,6)</span></li>
+    </ul>
+  </div>
+
+  <div class="table-card fact" id="fact_portfolio_weights" style="left: 975px; top: 1140px;">
+    <div class="table-header"><span>gold.fact_portfolio_weights</span><span class="table-type">FACT</span></div>
+    <ul class="columns">
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> portfolio_id</span><span class="col-type">INT</span></li>
+      <li><span class="col-left"><span class="badge badge-pk">PK</span><span class="badge badge-fk">FK</span> company_key</span><span class="col-type">INT</span></li>
+      <li><span class="col-left">weight</span><span class="col-type">DECIMAL(18,6)</span></li>
+    </ul>
+  </div>
+
+  <div class="table-card view" id="fact_market_daily" style="left: 1290px; top: 1140px; width: 310px;">
+    <div class="table-header"><span>gold.fact_market_daily</span><span class="table-type">VIEW</span></div>
+    <ul class="columns">
+      <li><span class="col-left">date_key, company_key</span><span class="col-type">from features</span></li>
+      <li><span class="col-left">open..close, vol, ret, cum_ret</span><span class="col-type">from features</span></li>
+      <li><span class="col-left">ma20..200, rolling_vol, vol_ma20</span><span class="col-type">from features</span></li>
+      <li><span class="col-left">vol_20d/63d, peak, drawdown</span><span class="col-type">from risk_daily</span></li>
+      <li><span class="col-left">benchmark_symbol/close/ret</span><span class="col-type">from benchmark</span></li>
+    </ul>
+  </div>
+</div>
+
+<div class="tip">Tip: Hover over any table or view card to highlight its relationships</div>
+
+<script>
+  const relations = [
+    // dim_company relationships
+    { from: 'dim_company', to: 'fact_market_prices', color: '#38bdf8' },
+    { from: 'dim_company', to: 'fact_market_features', color: '#38bdf8' },
+    { from: 'dim_company', to: 'fact_news_tickers', color: '#38bdf8' },
+    { from: 'dim_company', to: 'fact_events', color: '#38bdf8' },
+    { from: 'dim_company', to: 'fact_fundamentals', color: '#38bdf8' },
+    { from: 'dim_company', to: 'fact_risk_daily', color: '#38bdf8' },
+    { from: 'dim_company', to: 'fact_risk_monthly', color: '#38bdf8' },
+    { from: 'dim_company', to: 'fact_risk_summary', color: '#38bdf8' },
+    { from: 'dim_company', to: 'fact_event_study', color: '#38bdf8' },
+    { from: 'dim_company', to: 'fact_correlation_pairs', color: '#38bdf8' },
+    { from: 'dim_company', to: 'fact_portfolio_weights', color: '#38bdf8' },
+
+    // dim_date relationships
+    { from: 'dim_date', to: 'fact_market_prices', color: '#34d399' },
+    { from: 'dim_date', to: 'fact_market_features', color: '#34d399' },
+    { from: 'dim_date', to: 'fact_news_tickers', color: '#34d399' },
+    { from: 'dim_date', to: 'fact_article_sentiment', color: '#34d399' },
+    { from: 'dim_date', to: 'fact_events', color: '#34d399' },
+    { from: 'dim_date', to: 'fact_benchmark_prices', color: '#34d399' },
+    { from: 'dim_date', to: 'fact_fundamentals', color: '#34d399' },
+    { from: 'dim_date', to: 'fact_risk_daily', color: '#34d399' },
+    { from: 'dim_date', to: 'fact_risk_monthly', color: '#34d399' },
+    { from: 'dim_date', to: 'fact_event_study', color: '#34d399' },
+    { from: 'dim_date', to: 'fact_correlation_pairs', color: '#34d399' },
+    { from: 'dim_date', to: 'fact_portfolio_daily', color: '#34d399' },
+
+    // dim_portfolio relationships
+    { from: 'dim_portfolio', to: 'fact_portfolio_daily', color: '#fbbf24' },
+    { from: 'dim_portfolio', to: 'fact_portfolio_metrics', color: '#fbbf24' },
+    { from: 'dim_portfolio', to: 'fact_portfolio_weights', color: '#fbbf24' },
+
+    // fact_market_daily view sources
+    { from: 'fact_market_features', to: 'fact_market_daily', color: '#a78bfa' },
+    { from: 'fact_risk_daily', to: 'fact_market_daily', color: '#a78bfa' },
+    { from: 'fact_benchmark_prices', to: 'fact_market_daily', color: '#a78bfa' }
+  ];
+
+  const svg = document.getElementById('connections');
+  const canvas = document.getElementById('canvas');
+
+  function getAnchor(el, targetEl) {
+    const rect = el.getBoundingClientRect();
+    const tRect = targetEl.getBoundingClientRect();
+    const cRect = canvas.getBoundingClientRect();
+
+    const cx = rect.left - cRect.left + rect.width / 2;
+    const cy = rect.top - cRect.top + rect.height / 2;
+    const ty = tRect.top - cRect.top + tRect.height / 2;
+
+    if (ty > cy + 60) {
+      return { x: cx, y: rect.bottom - cRect.top };
+    } else if (ty < cy - 60) {
+      return { x: cx, y: rect.top - cRect.top };
+    }
+    return { x: cx, y: cy };
+  }
+
+  function drawLines(activeId = null) {
+    svg.innerHTML = '';
+    relations.forEach(rel => {
+      const fromEl = document.getElementById(rel.from);
+      const toEl = document.getElementById(rel.to);
+      if (!fromEl || !toEl) return;
+
+      const p1 = getAnchor(fromEl, toEl);
+      const p2 = getAnchor(toEl, fromEl);
+
+      const isHighlighted = activeId && (rel.from === activeId || rel.to === activeId);
+      const isDimmed = activeId && !isHighlighted;
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const midY = (p1.y + p2.y) / 2;
+      const d = `M ${p1.x} ${p1.y} C ${p1.x} ${midY}, ${p2.x} ${midY}, ${p2.x} ${p2.y}`;
+
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', isHighlighted ? rel.color : '#475569');
+      path.setAttribute('stroke-width', isHighlighted ? '2.6' : '1.2');
+      path.setAttribute('stroke-opacity', isDimmed ? '0.12' : (isHighlighted ? '0.95' : '0.4'));
+      if (!isHighlighted) {
+        path.setAttribute('stroke-dasharray', '4,4');
+      }
+      svg.appendChild(path);
+
+      [p1, p2].forEach(pt => {
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', pt.x);
+        circle.setAttribute('cy', pt.y);
+        circle.setAttribute('r', isHighlighted ? '4' : '2.3');
+        circle.setAttribute('fill', isHighlighted ? rel.color : '#64748b');
+        circle.setAttribute('fill-opacity', isDimmed ? '0.15' : '0.9');
+        svg.appendChild(circle);
+      });
+    });
+  }
+
+  document.querySelectorAll('.table-card').forEach(card => {
+    card.addEventListener('mouseenter', () => {
+      card.classList.add('active');
+      drawLines(card.id);
+    });
+    card.addEventListener('mouseleave', () => {
+      card.classList.remove('active');
+      drawLines(null);
+    });
+  });
+
+  window.addEventListener('load', () => drawLines(null));
+  window.addEventListener('resize', () => drawLines(null));
+</script>
+
+</body>
+</html>
