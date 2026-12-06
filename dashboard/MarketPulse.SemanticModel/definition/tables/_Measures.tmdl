@@ -899,6 +899,65 @@ table _Measures
 		displayFolder: 10 Formatting\Colors
 		lineageTag: 63de5b3a-c3f2-41ca-83b9-cd1cdd26f0f4
 
+	measure MAE =
+			
+			CALCULATE(
+			    MAX(ml_metrics[MAE]),
+			    ml_metrics[model]= "random_forest",
+			    ml_metrics[split] = "test"
+			)
+		displayFolder: 11 ML Model (RF)
+		lineageTag: 4af6d609-5c04-4837-8065-583ef9beac1e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure RMSE =
+			
+			CALCULATE(
+			    MAX(ml_metrics[RMSE]),
+			    ml_metrics[model] = "random_forest",
+			    ml_metrics[split] = "test"
+			)
+		displayFolder: 11 ML Model (RF)
+		lineageTag: 4bc8061e-ae1e-406e-aff2-44bb190783ae
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Baseline MAE' =
+			
+			CALCULATE(
+			    MAX(ml_metrics[MAE]),
+			    ml_metrics[model] = "baseline_vol_20d_ann",
+			    ml_metrics[split] = "test"
+			)
+		displayFolder: 11 ML Model (RF)
+		lineageTag: 1c641dc5-341e-4657-b1d5-c68b7dc4afb7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'MAE Improvement %' =
+			
+			DIVIDE(
+			    [Baseline MAE] - [MAE],
+			    [Baseline MAE]
+			)
+		displayFolder: 11 ML Model (RF)
+		lineageTag: bac499a3-5b95-4dac-8479-1881b208aaf6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure R2 =
+			
+			CALCULATE(
+			    MAX(ml_metrics[R2]),
+			    ml_metrics[model] = "random_forest",
+			    ml_metrics[split] = "test"
+			)
+		displayFolder: 11 ML Model (RF)
+		lineageTag: 1ea5448d-2872-4b24-af37-e9cd1d4e16d4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
 	column Column
 		isHidden
 		formatString: 0

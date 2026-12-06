@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["gold dim_company","gold dim_date","gold dim_portfolio","gold fact_article_sentiment","gold fact_correlation_pairs","gold fact_event_study","gold fact_events","gold fact_fundamentals","gold fact_market_prices","gold fact_news_tickers","gold fact_portfolio_daily","gold fact_portfolio_metrics","gold fact_portfolio_weights","gold fact_risk_monthly","gold fact_risk_summary","gold dim_company_peer","gold fact_market_daily"]
+annotation PBI_QueryOrder = ["gold dim_company","gold dim_date","gold dim_portfolio","gold fact_article_sentiment","gold fact_correlation_pairs","gold fact_event_study","gold fact_events","gold fact_fundamentals","gold fact_market_prices","gold fact_news_tickers","gold fact_portfolio_daily","gold fact_portfolio_metrics","gold fact_portfolio_weights","gold fact_risk_monthly","gold fact_risk_summary","gold dim_company_peer","gold fact_market_daily","ml_metrics","ml_predictions","ml_latest_forecasts","ml_feature_importance"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
@@ -34,6 +34,10 @@ ref table 'gold dim_company_peer'
 ref table 'gold fact_market_daily'
 ref table CompareStock
 ref table _Measures
+ref table ml_metrics
+ref table ml_predictions
+ref table ml_latest_forecasts
+ref table ml_feature_importance
 
 ref cultureInfo en-US
 

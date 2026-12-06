@@ -1,0 +1,159 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "e969b6a83f240789615c",
+  "position": {
+    "x": 893.41464657618019,
+    "y": 331.89936636825388,
+    "z": 4008,
+    "height": 245.17260729502235,
+    "width": 485.23745193806508,
+    "tabOrder": 4008
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ml_latest_forecasts"
+                    }
+                  },
+                  "Property": "ticker"
+                }
+              },
+              "queryRef": "ml_latest_forecasts.ticker",
+              "nativeQueryRef": "Ticker",
+              "displayName": "Ticker"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ml_latest_forecasts"
+                    }
+                  },
+                  "Property": "predicted_vol_5d"
+                }
+              },
+              "queryRef": "Sum(ml_latest_forecasts.predicted_vol_5d)",
+              "nativeQueryRef": "Predicted Volatility",
+              "displayName": "Predicted Volatility"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ml_latest_forecasts"
+                    }
+                  },
+                  "Property": "prediction_date"
+                }
+              },
+              "queryRef": "ml_latest_forecasts.prediction_date",
+              "nativeQueryRef": "Prediction Date",
+              "displayName": "Prediction Date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ml_latest_forecasts"
+                    }
+                  },
+                  "Property": "risk_category"
+                }
+              },
+              "queryRef": "ml_latest_forecasts.risk_category",
+              "nativeQueryRef": "Risk Category",
+              "displayName": "Risk Category"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Latest Forecasts (2025)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "420318531ba30e27a95e",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ml_latest_forecasts"
+              }
+            },
+            "Property": "ticker"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "f98ead29d46c34ba5245",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ml_latest_forecasts"
+              }
+            },
+            "Property": "prediction_date"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "46632b43d7ab539a2f04",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ml_latest_forecasts"
+              }
+            },
+            "Property": "predicted_vol_5d"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "c0345a17de5a884a0a6b",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ml_latest_forecasts"
+              }
+            },
+            "Property": "risk_category"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}

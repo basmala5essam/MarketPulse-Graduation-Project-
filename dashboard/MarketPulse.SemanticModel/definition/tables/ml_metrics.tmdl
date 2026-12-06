@@ -1,0 +1,70 @@
+table ml_metrics
+	lineageTag: ed8314df-ddb7-4982-9952-0bcc1374f748
+
+	column model
+		dataType: string
+		lineageTag: ba796a8a-3bf8-4db3-bbd2-38226e18d11c
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column split
+		dataType: string
+		lineageTag: 2ede7a83-4015-4c4d-9371-e078aae15894
+		summarizeBy: none
+		sourceColumn: split
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_rows
+		dataType: int64
+		formatString: 0
+		lineageTag: 1adf3e61-3846-403b-a545-d8a0663a01a1
+		summarizeBy: sum
+		sourceColumn: n_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column MAE
+		dataType: double
+		lineageTag: 4856b724-e417-43ac-846a-3fc435b0cca6
+		summarizeBy: sum
+		sourceColumn: MAE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RMSE
+		dataType: double
+		lineageTag: 8b26c8df-97f7-4fb5-a817-997d14dfa53a
+		summarizeBy: sum
+		sourceColumn: RMSE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column R2
+		dataType: double
+		lineageTag: 42641f2b-b99c-4ab1-ba29-22aa045ed222
+		summarizeBy: sum
+		sourceColumn: R2
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition ml_metrics = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("D:\DEPI\MarketPulse Graduation Project\data\processed\ml_metrics.csv"),[Delimiter=",", Columns=6, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"model", type text}, {"split", type text}, {"n_rows", Int64.Type}, {"MAE", type number}, {"RMSE", type number}, {"R2", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

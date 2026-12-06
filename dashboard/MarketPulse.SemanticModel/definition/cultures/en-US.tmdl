@@ -2881,16 +2881,6 @@ cultureInfo en-US
 			          }
 			        },
 			        {
-			          "category": {
-			            "Type": "Noun",
-			            "State": "Suggested",
-			            "Source": {
-			              "Agent": "Thesaurus"
-			            },
-			            "Weight": 0.736
-			          }
-			        },
-			        {
 			          "genre": {
 			            "Type": "Noun",
 			            "State": "Suggested",
@@ -2932,6 +2922,16 @@ cultureInfo en-US
 			        },
 			        {
 			          "window class": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        },
+			        {
+			          "window kind": {
 			            "Type": "Noun",
 			            "State": "Suggested",
 			            "Source": {
@@ -3538,16 +3538,6 @@ cultureInfo en-US
 			          }
 			        },
 			        {
-			          "category": {
-			            "Type": "Noun",
-			            "State": "Suggested",
-			            "Source": {
-			              "Agent": "Thesaurus"
-			            },
-			            "Weight": 0.736
-			          }
-			        },
-			        {
 			          "genre": {
 			            "Type": "Noun",
 			            "State": "Suggested",
@@ -3589,6 +3579,16 @@ cultureInfo en-US
 			        },
 			        {
 			          "event class": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        },
+			        {
+			          "event kind": {
 			            "Type": "Noun",
 			            "State": "Suggested",
 			            "Source": {
@@ -4424,16 +4424,6 @@ cultureInfo en-US
 			          }
 			        },
 			        {
-			          "category": {
-			            "Type": "Noun",
-			            "State": "Suggested",
-			            "Source": {
-			              "Agent": "Thesaurus"
-			            },
-			            "Weight": 0.736
-			          }
-			        },
-			        {
 			          "genre": {
 			            "Type": "Noun",
 			            "State": "Suggested",
@@ -4475,6 +4465,16 @@ cultureInfo en-US
 			        },
 			        {
 			          "event class": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        },
+			        {
+			          "event kind": {
 			            "Type": "Noun",
 			            "State": "Suggested",
 			            "Source": {
@@ -4606,16 +4606,6 @@ cultureInfo en-US
 			          }
 			        },
 			        {
-			          "evaluation": {
-			            "Type": "Noun",
-			            "State": "Suggested",
-			            "Source": {
-			              "Agent": "Thesaurus"
-			            },
-			            "Weight": 0.491
-			          }
-			        },
-			        {
 			          "assessment": {
 			            "Type": "Noun",
 			            "State": "Suggested",
@@ -4633,6 +4623,16 @@ cultureInfo en-US
 			              "Agent": "Thesaurus"
 			            },
 			            "Weight": 0.491
+			          }
+			        },
+			        {
+			          "eps guess": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.485
 			          }
 			        }
 			      ]
@@ -20751,6 +20751,2593 @@ cultureInfo en-US
 			          }
 			        }
 			      ]
+			    },
+			    "entity__measure.mae": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "MAE"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "mae": {
+			            "State": "Generated"
+			          }
+			        }
+			      ]
+			    },
+			    "entity__measure.rmse": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "RMSE"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "rmse": {
+			            "State": "Generated"
+			          }
+			        }
+			      ]
+			    },
+			    "entity__measure.baseline_MAE": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "Baseline MAE"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "baseline MAE": {
+			            "State": "Generated"
+			          }
+			        }
+			      ]
+			    },
+			    "entity__measure.MAE_improvement_": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "MAE Improvement %"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "MAE improvement %": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "mae improvement percentage": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.762
+			          }
+			        },
+			        {
+			          "mae improvement pct": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.739
+			          }
+			        }
+			      ]
+			    },
+			    "entity__measure.r_2": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "_Measures",
+			          "ConceptualProperty": "R2"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "r 2": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "R2": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "ml_metrics": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_metrics"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "ml metrics": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "ml_metrics": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "metrics": {
+			            "State": "Generated",
+			            "Weight": 0.97
+			          }
+			        }
+			      ]
+			    },
+			    "ml_metrics.model": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_metrics",
+			          "ConceptualProperty": "model"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "model": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "perfect": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.476
+			          }
+			        },
+			        {
+			          "classic": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.476
+			          }
+			        },
+			        {
+			          "ideal": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.476
+			          }
+			        },
+			        {
+			          "standard": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.476
+			          }
+			        },
+			        {
+			          "representative": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.476
+			          }
+			        },
+			        {
+			          "mockup": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.466
+			          }
+			        },
+			        {
+			          "representation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.466
+			          }
+			        },
+			        {
+			          "simulation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.466
+			          }
+			        },
+			        {
+			          "replica": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.452
+			          }
+			        },
+			        {
+			          "copy": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.452
+			          }
+			        }
+			      ]
+			    },
+			    "ml_metrics.split": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_metrics",
+			          "ConceptualProperty": "split"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "split": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "separation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.466
+			          }
+			        },
+			        {
+			          "splitting": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.452
+			          }
+			        },
+			        {
+			          "ripping": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.452
+			          }
+			        },
+			        {
+			          "tearing": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.452
+			          }
+			        },
+			        {
+			          "cracking": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.452
+			          }
+			        },
+			        {
+			          "rupture": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.452
+			          }
+			        }
+			      ]
+			    },
+			    "ml_metrics.n_row": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_metrics",
+			          "ConceptualProperty": "n_rows"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "n row": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "n_rows": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "row": {
+			            "State": "Generated",
+			            "Weight": 0.97
+			          }
+			        },
+			        {
+			          "n line": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        }
+			      ]
+			    },
+			    "ml_metrics.mae": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_metrics",
+			          "ConceptualProperty": "MAE"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "mae": {
+			            "State": "Generated"
+			          }
+			        }
+			      ]
+			    },
+			    "ml_metrics.rmse": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_metrics",
+			          "ConceptualProperty": "RMSE"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "rmse": {
+			            "State": "Generated"
+			          }
+			        }
+			      ]
+			    },
+			    "ml_metrics.r_2": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_metrics",
+			          "ConceptualProperty": "R2"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "r 2": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "R2": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "ml_prediction": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_predictions"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "ml prediction": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "ml_predictions": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "prediction": {
+			            "State": "Generated",
+			            "Weight": 0.97
+			          }
+			        },
+			        {
+			          "ml calculation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "ml prophecy": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "ml expectation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "ml likelihood": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "ml extrapolation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "ml prognostication": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "ml projection": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "calculation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.491
+			          }
+			        },
+			        {
+			          "prophecy": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.491
+			          }
+			        },
+			        {
+			          "expectation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.491
+			          }
+			        }
+			      ]
+			    },
+			    "ml_prediction.ticker": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_predictions",
+			          "ConceptualProperty": "ticker"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "ticker": {
+			            "State": "Generated"
+			          }
+			        }
+			      ]
+			    },
+			    "ml_prediction.date": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_predictions",
+			          "ConceptualProperty": "date"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "date": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "moment": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.736
+			          }
+			        },
+			        {
+			          "period": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.714
+			          }
+			        }
+			      ],
+			      "SemanticType": "Time"
+			    },
+			    "ml_prediction.split": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_predictions",
+			          "ConceptualProperty": "split"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "split": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "separation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.466
+			          }
+			        },
+			        {
+			          "splitting": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.452
+			          }
+			        },
+			        {
+			          "ripping": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.452
+			          }
+			        },
+			        {
+			          "tearing": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.452
+			          }
+			        },
+			        {
+			          "cracking": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.452
+			          }
+			        },
+			        {
+			          "rupture": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.452
+			          }
+			        }
+			      ]
+			    },
+			    "ml_prediction.actual_vol_5d": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_predictions",
+			          "ConceptualProperty": "actual_vol_5d"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "actual vol 5d": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "actual_vol_5d": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "real vol 5d": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.591
+			          }
+			        },
+			        {
+			          "existent vol 5d": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.591
+			          }
+			        },
+			        {
+			          "tangible vol 5d": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.591
+			          }
+			        }
+			      ]
+			    },
+			    "ml_prediction.predicted_vol_5d": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_predictions",
+			          "ConceptualProperty": "predicted_vol_5d"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "predicted vol 5d": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "predicted_vol_5d": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "ml_prediction.baseline_vol_5d": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_predictions",
+			          "ConceptualProperty": "baseline_vol_5d"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "baseline vol 5d": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "baseline_vol_5d": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        }
+			      ]
+			    },
+			    "ml_prediction.prediction_error": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_predictions",
+			          "ConceptualProperty": "prediction_error"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "prediction error": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "prediction_error": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "error": {
+			            "State": "Generated",
+			            "Weight": 0.97
+			          }
+			        },
+			        {
+			          "prediction booboo": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "prediction inaccuracy": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "prediction miscalculation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "prediction slipup": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "booboo": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.491
+			          }
+			        },
+			        {
+			          "inaccuracy": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.491
+			          }
+			        },
+			        {
+			          "miscalculation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.491
+			          }
+			        },
+			        {
+			          "slipup": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.491
+			          }
+			        },
+			        {
+			          "prediction mistake": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.485
+			          }
+			        },
+			        {
+			          "prediction fault": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.485
+			          }
+			        }
+			      ]
+			    },
+			    "ml_prediction.absolute_error": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_predictions",
+			          "ConceptualProperty": "absolute_error"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "absolute error": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "absolute_error": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "error": {
+			            "State": "Generated",
+			            "Weight": 0.97
+			          }
+			        },
+			        {
+			          "absolute booboo": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "absolute inaccuracy": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "absolute miscalculation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "absolute slipup": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "booboo": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.491
+			          }
+			        },
+			        {
+			          "inaccuracy": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.491
+			          }
+			        },
+			        {
+			          "miscalculation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.491
+			          }
+			        },
+			        {
+			          "slipup": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.491
+			          }
+			        },
+			        {
+			          "absolute mistake": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.485
+			          }
+			        },
+			        {
+			          "absolute fault": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.485
+			          }
+			        }
+			      ]
+			    },
+			    "ml_prediction.used_in_evaluation": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_predictions",
+			          "ConceptualProperty": "used_in_evaluation"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "used in evaluation": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "used_in_evaluation": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "evaluation": {
+			            "State": "Generated",
+			            "Weight": 0.97
+			          }
+			        },
+			        {
+			          "in evaluation": {
+			            "State": "Generated",
+			            "Weight": 0.97
+			          }
+			        },
+			        {
+			          "used in assessment": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.508
+			          }
+			        },
+			        {
+			          "used in appraisal": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.508
+			          }
+			        },
+			        {
+			          "used in estimation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.508
+			          }
+			        },
+			        {
+			          "used in calculation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.508
+			          }
+			        },
+			        {
+			          "used in valuation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.508
+			          }
+			        },
+			        {
+			          "in assessment": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "in appraisal": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "in estimation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "in calculation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "in valuation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_latest_forecasts"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "ml latest forecast": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "ml_latest_forecasts": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "forecast": {
+			            "State": "Generated",
+			            "Weight": 0.97
+			          }
+			        },
+			        {
+			          "latest forecast": {
+			            "State": "Generated",
+			            "Weight": 0.97
+			          }
+			        },
+			        {
+			          "ml latest prediction": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.762
+			          }
+			        },
+			        {
+			          "ml latest projection": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.762
+			          }
+			        },
+			        {
+			          "latest prediction": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.75
+			          }
+			        },
+			        {
+			          "latest projection": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.75
+			          }
+			        },
+			        {
+			          "ml latest report": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.739
+			          }
+			        },
+			        {
+			          "ml latest estimate": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.739
+			          }
+			        },
+			        {
+			          "projection": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.736
+			          }
+			        },
+			        {
+			          "latest report": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        },
+			        {
+			          "latest estimate": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        },
+			        {
+			          "report": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.714
+			          }
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast.ticker": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_latest_forecasts",
+			          "ConceptualProperty": "ticker"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "ticker": {
+			            "State": "Generated"
+			          }
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast.prediction_date": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_latest_forecasts",
+			          "ConceptualProperty": "prediction_date"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "prediction date": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "prediction_date": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "date": {
+			            "State": "Generated",
+			            "Weight": 0.7
+			          }
+			        },
+			        {
+			          "prediction moment": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.75
+			          }
+			        },
+			        {
+			          "prediction period": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        }
+			      ],
+			      "SemanticType": "Time"
+			    },
+			    "ml_latest_forecast.predicted_vol_5d": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_latest_forecasts",
+			          "ConceptualProperty": "predicted_vol_5d"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "predicted vol 5d": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "predicted_vol_5d": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "Predicted Volatility": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast.current_vol_2_0d": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_latest_forecasts",
+			          "ConceptualProperty": "current_vol_20d"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "current vol 2 0d": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "current_vol_20d": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "latest vol 2 0d": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.599
+			          }
+			        },
+			        {
+			          "contemporary vol 2 0d": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.599
+			          }
+			        },
+			        {
+			          "present vol 2 0d": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.599
+			          }
+			        },
+			        {
+			          "present day vol 2 0d": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.494
+			          }
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast.current_vol_6_3d": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_latest_forecasts",
+			          "ConceptualProperty": "current_vol_63d"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "current vol 6 3d": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "current_vol_63d": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "latest vol 6 3d": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.599
+			          }
+			        },
+			        {
+			          "contemporary vol 6 3d": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.599
+			          }
+			        },
+			        {
+			          "present vol 6 3d": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.599
+			          }
+			        },
+			        {
+			          "present day vol 6 3d": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.494
+			          }
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast.has_news": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_latest_forecasts",
+			          "ConceptualProperty": "has_news"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "has news": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "has_news": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "has newscast": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "has newsflash": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "has bulletin": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.485
+			          }
+			        },
+			        {
+			          "has broadcast": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.485
+			          }
+			        },
+			        {
+			          "has update": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.485
+			          }
+			        },
+			        {
+			          "has summary": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.485
+			          }
+			        },
+			        {
+			          "has information": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.475
+			          }
+			        },
+			        {
+			          "has intelligence": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.475
+			          }
+			        },
+			        {
+			          "has gossip": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.461
+			          }
+			        },
+			        {
+			          "has rumor": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.461
+			          }
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast.news_count": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_latest_forecasts",
+			          "ConceptualProperty": "news_count"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "news count": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "news_count": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "news amount": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast.avg_sentiment": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_latest_forecasts",
+			          "ConceptualProperty": "avg_sentiment"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "avg sentiment": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "avg_sentiment": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "average sentiment": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.582
+			          }
+			        },
+			        {
+			          "avg sentimentality": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "avg mawkishness": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "avg soppiness": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "avg romanticism": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "avg gush": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.485
+			          }
+			        },
+			        {
+			          "avg corn": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.485
+			          }
+			        },
+			        {
+			          "avg emotion": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.475
+			          }
+			        },
+			        {
+			          "avg response": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.475
+			          }
+			        },
+			        {
+			          "avg reaction": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.475
+			          }
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast.event_count": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_latest_forecasts",
+			          "ConceptualProperty": "event_count"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "event count": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "event_count": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "event amount": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast.risk_category": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_latest_forecasts",
+			          "ConceptualProperty": "risk_category"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "risk category": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "risk_category": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "category": {
+			            "State": "Generated",
+			            "Weight": 0.97
+			          }
+			        },
+			        {
+			          "risk classification": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.75
+			          }
+			        },
+			        {
+			          "classification": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.736
+			          }
+			        },
+			        {
+			          "risk class": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        },
+			        {
+			          "risk group": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        },
+			        {
+			          "risk type": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        },
+			        {
+			          "risk grouping": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        },
+			        {
+			          "risk kind": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        },
+			        {
+			          "class": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.714
+			          }
+			        },
+			        {
+			          "grouping": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.714
+			          }
+			        },
+			        {
+			          "kind": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.714
+			          }
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast.forecast_type": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_latest_forecasts",
+			          "ConceptualProperty": "forecast_type"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "forecast type": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "forecast_type": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "type": {
+			            "State": "Generated",
+			            "Weight": 0.97
+			          }
+			        },
+			        {
+			          "forecast category": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.75
+			          }
+			        },
+			        {
+			          "forecast genre": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.75
+			          }
+			        },
+			        {
+			          "forecast manner": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.75
+			          }
+			        },
+			        {
+			          "forecast variety": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.75
+			          }
+			        },
+			        {
+			          "genre": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.736
+			          }
+			        },
+			        {
+			          "manner": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.736
+			          }
+			        },
+			        {
+			          "variety": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.736
+			          }
+			        },
+			        {
+			          "forecast brand": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        },
+			        {
+			          "forecast class": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        },
+			        {
+			          "forecast kind": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.727
+			          }
+			        }
+			      ]
+			    },
+			    "ml_feature_importance": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_feature_importance"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "ml feature importance": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "ml_feature_importance": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "importance": {
+			            "State": "Generated",
+			            "Weight": 0.97
+			          }
+			        },
+			        {
+			          "feature importance": {
+			            "State": "Generated",
+			            "Weight": 0.97
+			          }
+			        },
+			        {
+			          "ml feature status": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.508
+			          }
+			        },
+			        {
+			          "ml feature reputation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.508
+			          }
+			        },
+			        {
+			          "ml feature prominence": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.508
+			          }
+			        },
+			        {
+			          "feature status": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "feature reputation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "feature prominence": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.5
+			          }
+			        },
+			        {
+			          "ml feature rank": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.492
+			          }
+			        },
+			        {
+			          "ml feature position": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.492
+			          }
+			        },
+			        {
+			          "ml feature standing": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.492
+			          }
+			        },
+			        {
+			          "status": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.491
+			          }
+			        }
+			      ]
+			    },
+			    "ml_feature_importance.feature": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_feature_importance",
+			          "ConceptualProperty": "feature"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "feature": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "eye": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.476
+			          }
+			        },
+			        {
+			          "nose": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.476
+			          }
+			        },
+			        {
+			          "mouth": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.476
+			          }
+			        },
+			        {
+			          "ear": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.476
+			          }
+			        },
+			        {
+			          "chin": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.476
+			          }
+			        },
+			        {
+			          "piece": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.452
+			          }
+			        },
+			        {
+			          "story": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.452
+			          }
+			        },
+			        {
+			          "report": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.452
+			          }
+			        }
+			      ]
+			    },
+			    "ml_feature_importance.importance_train_model": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_feature_importance",
+			          "ConceptualProperty": "importance_train_model"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "importance train model": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "importance_train_model": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "train model": {
+			            "State": "Generated",
+			            "Weight": 0.97
+			          }
+			        },
+			        {
+			          "importance train mockup": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.482
+			          }
+			        },
+			        {
+			          "importance train representation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.482
+			          }
+			        },
+			        {
+			          "importance train simulation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.482
+			          }
+			        },
+			        {
+			          "train mockup": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.475
+			          }
+			        },
+			        {
+			          "train representation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.475
+			          }
+			        },
+			        {
+			          "train simulation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.475
+			          }
+			        },
+			        {
+			          "importance train replica": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.468
+			          }
+			        },
+			        {
+			          "importance train copy": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.468
+			          }
+			        },
+			        {
+			          "importance train reproduction": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.468
+			          }
+			        },
+			        {
+			          "importance train facsimile": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.468
+			          }
+			        }
+			      ]
+			    },
+			    "ml_feature_importance.importance_final_model": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "ml_feature_importance",
+			          "ConceptualProperty": "importance_final_model"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "importance final model": {
+			            "State": "Generated"
+			          }
+			        },
+			        {
+			          "importance_final_model": {
+			            "Type": "Noun",
+			            "State": "Generated",
+			            "Weight": 0.99
+			          }
+			        },
+			        {
+			          "final model": {
+			            "State": "Generated",
+			            "Weight": 0.97
+			          }
+			        },
+			        {
+			          "importance final mockup": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.482
+			          }
+			        },
+			        {
+			          "importance final representation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.482
+			          }
+			        },
+			        {
+			          "importance final simulation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.482
+			          }
+			        },
+			        {
+			          "final mockup": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.475
+			          }
+			        },
+			        {
+			          "final representation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.475
+			          }
+			        },
+			        {
+			          "final simulation": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.475
+			          }
+			        },
+			        {
+			          "importance final replica": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.468
+			          }
+			        },
+			        {
+			          "importance final copy": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.468
+			          }
+			        },
+			        {
+			          "importance final reproduction": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.468
+			          }
+			        },
+			        {
+			          "importance final facsimile": {
+			            "Type": "Noun",
+			            "State": "Suggested",
+			            "Source": {
+			              "Agent": "Thesaurus"
+			            },
+			            "Weight": 0.468
+			          }
+			        }
+			      ]
 			    }
 			  },
 			  "Relationships": {
@@ -21488,6 +24075,1128 @@ cultureInfo en-US
 			          "State": "Generated",
 			          "Weight": 0.99,
 			          "ID": "gold_dim_companies_have_gold_fact_risk_summaries"
+			        }
+			      ]
+			    },
+			    "ml_feature_importance_has_importance_final_model": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_feature_importance"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_feature_importance": {
+			          "Target": {
+			            "Entity": "ml_feature_importance"
+			          }
+			        },
+			        "ml_feature_importance.importance_final_model": {
+			          "Target": {
+			            "Entity": "ml_feature_importance.importance_final_model"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_feature_importance"
+			            },
+			            "Object": {
+			              "Role": "ml_feature_importance.importance_final_model"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_feature_importance_have_importance_final_models"
+			        }
+			      ]
+			    },
+			    "ml_feature_importance_has_importance_train_model": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_feature_importance"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_feature_importance": {
+			          "Target": {
+			            "Entity": "ml_feature_importance"
+			          }
+			        },
+			        "ml_feature_importance.importance_train_model": {
+			          "Target": {
+			            "Entity": "ml_feature_importance.importance_train_model"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_feature_importance"
+			            },
+			            "Object": {
+			              "Role": "ml_feature_importance.importance_train_model"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_feature_importance_have_importance_train_models"
+			        }
+			      ]
+			    },
+			    "ml_feature_importance_has_feature": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_feature_importance"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_feature_importance": {
+			          "Target": {
+			            "Entity": "ml_feature_importance"
+			          }
+			        },
+			        "ml_feature_importance.feature": {
+			          "Target": {
+			            "Entity": "ml_feature_importance.feature"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_feature_importance"
+			            },
+			            "Object": {
+			              "Role": "ml_feature_importance.feature"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_feature_importance_have_features"
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast_has_forecast_type": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_latest_forecasts"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_latest_forecast": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast"
+			          }
+			        },
+			        "ml_latest_forecast.forecast_type": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast.forecast_type"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_latest_forecast"
+			            },
+			            "Object": {
+			              "Role": "ml_latest_forecast.forecast_type"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_latest_forecasts_have_forecast_types"
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast_has_risk_category": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_latest_forecasts"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_latest_forecast": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast"
+			          }
+			        },
+			        "ml_latest_forecast.risk_category": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast.risk_category"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_latest_forecast"
+			            },
+			            "Object": {
+			              "Role": "ml_latest_forecast.risk_category"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_latest_forecasts_have_risk_categories"
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast_has_event_count": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_latest_forecasts"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_latest_forecast": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast"
+			          }
+			        },
+			        "ml_latest_forecast.event_count": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast.event_count"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_latest_forecast"
+			            },
+			            "Object": {
+			              "Role": "ml_latest_forecast.event_count"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_latest_forecasts_have_event_counts"
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast_has_avg_sentiment": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_latest_forecasts"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_latest_forecast": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast"
+			          }
+			        },
+			        "ml_latest_forecast.avg_sentiment": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast.avg_sentiment"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_latest_forecast"
+			            },
+			            "Object": {
+			              "Role": "ml_latest_forecast.avg_sentiment"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_latest_forecasts_have_avg_sentiments"
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast_has_news_count": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_latest_forecasts"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_latest_forecast": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast"
+			          }
+			        },
+			        "ml_latest_forecast.news_count": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast.news_count"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_latest_forecast"
+			            },
+			            "Object": {
+			              "Role": "ml_latest_forecast.news_count"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_latest_forecasts_have_news_counts"
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast_has_has_news": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_latest_forecasts"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_latest_forecast": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast"
+			          }
+			        },
+			        "ml_latest_forecast.has_news": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast.has_news"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_latest_forecast"
+			            },
+			            "Object": {
+			              "Role": "ml_latest_forecast.has_news"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_latest_forecasts_have_has_news"
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast_has_current_vol_6_3d": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_latest_forecasts"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_latest_forecast": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast"
+			          }
+			        },
+			        "ml_latest_forecast.current_vol_6_3d": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast.current_vol_6_3d"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_latest_forecast"
+			            },
+			            "Object": {
+			              "Role": "ml_latest_forecast.current_vol_6_3d"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_latest_forecasts_have_current_vol_6_3ds"
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast_has_current_vol_2_0d": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_latest_forecasts"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_latest_forecast": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast"
+			          }
+			        },
+			        "ml_latest_forecast.current_vol_2_0d": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast.current_vol_2_0d"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_latest_forecast"
+			            },
+			            "Object": {
+			              "Role": "ml_latest_forecast.current_vol_2_0d"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_latest_forecasts_have_current_vol_2_0ds"
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast_has_predicted_vol_5d": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_latest_forecasts"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_latest_forecast": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast"
+			          }
+			        },
+			        "ml_latest_forecast.predicted_vol_5d": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast.predicted_vol_5d"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_latest_forecast"
+			            },
+			            "Object": {
+			              "Role": "ml_latest_forecast.predicted_vol_5d"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_latest_forecasts_have_predicted_vol_5ds"
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast_has_prediction_date": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_latest_forecasts"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_latest_forecast": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast"
+			          }
+			        },
+			        "ml_latest_forecast.prediction_date": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast.prediction_date"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_latest_forecast"
+			            },
+			            "Object": {
+			              "Role": "ml_latest_forecast.prediction_date"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_latest_forecasts_have_prediction_dates"
+			        }
+			      ]
+			    },
+			    "ml_latest_forecast_has_ticker": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_latest_forecasts"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_latest_forecast": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast"
+			          }
+			        },
+			        "ml_latest_forecast.ticker": {
+			          "Target": {
+			            "Entity": "ml_latest_forecast.ticker"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_latest_forecast"
+			            },
+			            "Object": {
+			              "Role": "ml_latest_forecast.ticker"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_latest_forecasts_have_tickers"
+			        }
+			      ]
+			    },
+			    "ml_prediction_has_used_in_evaluation": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_predictions"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_prediction": {
+			          "Target": {
+			            "Entity": "ml_prediction"
+			          }
+			        },
+			        "ml_prediction.used_in_evaluation": {
+			          "Target": {
+			            "Entity": "ml_prediction.used_in_evaluation"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_prediction"
+			            },
+			            "Object": {
+			              "Role": "ml_prediction.used_in_evaluation"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_predictions_have_used_in_evaluation"
+			        }
+			      ]
+			    },
+			    "ml_prediction_has_absolute_error": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_predictions"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_prediction": {
+			          "Target": {
+			            "Entity": "ml_prediction"
+			          }
+			        },
+			        "ml_prediction.absolute_error": {
+			          "Target": {
+			            "Entity": "ml_prediction.absolute_error"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_prediction"
+			            },
+			            "Object": {
+			              "Role": "ml_prediction.absolute_error"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_predictions_have_absolute_errors"
+			        }
+			      ]
+			    },
+			    "ml_prediction_has_prediction_error": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_predictions"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_prediction": {
+			          "Target": {
+			            "Entity": "ml_prediction"
+			          }
+			        },
+			        "ml_prediction.prediction_error": {
+			          "Target": {
+			            "Entity": "ml_prediction.prediction_error"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_prediction"
+			            },
+			            "Object": {
+			              "Role": "ml_prediction.prediction_error"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_predictions_have_prediction_errors"
+			        }
+			      ]
+			    },
+			    "ml_prediction_has_baseline_vol_5d": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_predictions"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_prediction": {
+			          "Target": {
+			            "Entity": "ml_prediction"
+			          }
+			        },
+			        "ml_prediction.baseline_vol_5d": {
+			          "Target": {
+			            "Entity": "ml_prediction.baseline_vol_5d"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_prediction"
+			            },
+			            "Object": {
+			              "Role": "ml_prediction.baseline_vol_5d"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_predictions_have_baseline_vol_5ds"
+			        }
+			      ]
+			    },
+			    "ml_prediction_has_predicted_vol_5d": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_predictions"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_prediction": {
+			          "Target": {
+			            "Entity": "ml_prediction"
+			          }
+			        },
+			        "ml_prediction.predicted_vol_5d": {
+			          "Target": {
+			            "Entity": "ml_prediction.predicted_vol_5d"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_prediction"
+			            },
+			            "Object": {
+			              "Role": "ml_prediction.predicted_vol_5d"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_predictions_have_predicted_vol_5ds"
+			        }
+			      ]
+			    },
+			    "ml_prediction_has_actual_vol_5d": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_predictions"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_prediction": {
+			          "Target": {
+			            "Entity": "ml_prediction"
+			          }
+			        },
+			        "ml_prediction.actual_vol_5d": {
+			          "Target": {
+			            "Entity": "ml_prediction.actual_vol_5d"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_prediction"
+			            },
+			            "Object": {
+			              "Role": "ml_prediction.actual_vol_5d"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_predictions_have_actual_vol_5ds"
+			        }
+			      ]
+			    },
+			    "ml_prediction_has_split": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_predictions"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_prediction": {
+			          "Target": {
+			            "Entity": "ml_prediction"
+			          }
+			        },
+			        "ml_prediction.split": {
+			          "Target": {
+			            "Entity": "ml_prediction.split"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_prediction"
+			            },
+			            "Object": {
+			              "Role": "ml_prediction.split"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_predictions_have_splits"
+			        }
+			      ]
+			    },
+			    "ml_prediction_has_date": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_predictions"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_prediction": {
+			          "Target": {
+			            "Entity": "ml_prediction"
+			          }
+			        },
+			        "ml_prediction.date": {
+			          "Target": {
+			            "Entity": "ml_prediction.date"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_prediction"
+			            },
+			            "Object": {
+			              "Role": "ml_prediction.date"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_predictions_have_dates"
+			        }
+			      ]
+			    },
+			    "ml_prediction_has_ticker": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_predictions"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_prediction": {
+			          "Target": {
+			            "Entity": "ml_prediction"
+			          }
+			        },
+			        "ml_prediction.ticker": {
+			          "Target": {
+			            "Entity": "ml_prediction.ticker"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_prediction"
+			            },
+			            "Object": {
+			              "Role": "ml_prediction.ticker"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_predictions_have_tickers"
+			        }
+			      ]
+			    },
+			    "ml_metrics_has_r_2": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_metrics"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_metrics": {
+			          "Target": {
+			            "Entity": "ml_metrics"
+			          }
+			        },
+			        "ml_metrics.r_2": {
+			          "Target": {
+			            "Entity": "ml_metrics.r_2"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_metrics"
+			            },
+			            "Object": {
+			              "Role": "ml_metrics.r_2"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_metrics_have_r_2"
+			        }
+			      ]
+			    },
+			    "ml_metrics_has_rmse": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_metrics"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_metrics": {
+			          "Target": {
+			            "Entity": "ml_metrics"
+			          }
+			        },
+			        "ml_metrics.rmse": {
+			          "Target": {
+			            "Entity": "ml_metrics.rmse"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_metrics"
+			            },
+			            "Object": {
+			              "Role": "ml_metrics.rmse"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_metrics_have_rmses"
+			        }
+			      ]
+			    },
+			    "ml_metrics_has_mae": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_metrics"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_metrics": {
+			          "Target": {
+			            "Entity": "ml_metrics"
+			          }
+			        },
+			        "ml_metrics.mae": {
+			          "Target": {
+			            "Entity": "ml_metrics.mae"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_metrics"
+			            },
+			            "Object": {
+			              "Role": "ml_metrics.mae"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_metrics_have_mae"
+			        }
+			      ]
+			    },
+			    "ml_metrics_has_n_row": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_metrics"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_metrics": {
+			          "Target": {
+			            "Entity": "ml_metrics"
+			          }
+			        },
+			        "ml_metrics.n_row": {
+			          "Target": {
+			            "Entity": "ml_metrics.n_row"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_metrics"
+			            },
+			            "Object": {
+			              "Role": "ml_metrics.n_row"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_metrics_have_n_rows"
+			        }
+			      ]
+			    },
+			    "ml_metrics_has_split": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_metrics"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_metrics": {
+			          "Target": {
+			            "Entity": "ml_metrics"
+			          }
+			        },
+			        "ml_metrics.split": {
+			          "Target": {
+			            "Entity": "ml_metrics.split"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_metrics"
+			            },
+			            "Object": {
+			              "Role": "ml_metrics.split"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_metrics_have_splits"
+			        }
+			      ]
+			    },
+			    "ml_metrics_has_model": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_metrics"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_metrics": {
+			          "Target": {
+			            "Entity": "ml_metrics"
+			          }
+			        },
+			        "ml_metrics.model": {
+			          "Target": {
+			            "Entity": "ml_metrics.model"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_metrics"
+			            },
+			            "Object": {
+			              "Role": "ml_metrics.model"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_metrics_have_models"
+			        }
+			      ]
+			    },
+			    "ml_metrics_has_entity__measure_r_2": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_metrics"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_metrics": {
+			          "Target": {
+			            "Entity": "ml_metrics"
+			          }
+			        },
+			        "entity__measure.r_2": {
+			          "Target": {
+			            "Entity": "entity__measure.r_2"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_metrics"
+			            },
+			            "Object": {
+			              "Role": "entity__measure.r_2"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_metrics_have_r_21"
+			        }
+			      ]
+			    },
+			    "ml_metrics_has_entity__measure_MAE_improvement_": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_metrics"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_metrics": {
+			          "Target": {
+			            "Entity": "ml_metrics"
+			          }
+			        },
+			        "entity__measure.MAE_improvement_": {
+			          "Target": {
+			            "Entity": "entity__measure.MAE_improvement_"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_metrics"
+			            },
+			            "Object": {
+			              "Role": "entity__measure.MAE_improvement_"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_metrics_have_MAE_improvement_"
+			        }
+			      ]
+			    },
+			    "ml_metrics_has_entity__measure_baseline_MAE": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_metrics"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_metrics": {
+			          "Target": {
+			            "Entity": "ml_metrics"
+			          }
+			        },
+			        "entity__measure.baseline_MAE": {
+			          "Target": {
+			            "Entity": "entity__measure.baseline_MAE"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_metrics"
+			            },
+			            "Object": {
+			              "Role": "entity__measure.baseline_MAE"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_metrics_have_baseline_MAE"
+			        }
+			      ]
+			    },
+			    "ml_metrics_has_entity__measure_rmse": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_metrics"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_metrics": {
+			          "Target": {
+			            "Entity": "ml_metrics"
+			          }
+			        },
+			        "entity__measure.rmse": {
+			          "Target": {
+			            "Entity": "entity__measure.rmse"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_metrics"
+			            },
+			            "Object": {
+			              "Role": "entity__measure.rmse"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_metrics_have_rmse"
+			        }
+			      ]
+			    },
+			    "ml_metrics_has_entity__measure_mae": {
+			      "Binding": {
+			        "ConceptualEntity": "ml_metrics"
+			      },
+			      "State": "Generated",
+			      "Roles": {
+			        "ml_metrics": {
+			          "Target": {
+			            "Entity": "ml_metrics"
+			          }
+			        },
+			        "entity__measure.mae": {
+			          "Target": {
+			            "Entity": "entity__measure.mae"
+			          }
+			        }
+			      },
+			      "Phrasings": [
+			        {
+			          "Attribute": {
+			            "Subject": {
+			              "Role": "ml_metrics"
+			            },
+			            "Object": {
+			              "Role": "entity__measure.mae"
+			            }
+			          },
+			          "State": "Generated",
+			          "Weight": 0.99,
+			          "ID": "ml_metrics_have_mae1"
 			        }
 			      ]
 			    },

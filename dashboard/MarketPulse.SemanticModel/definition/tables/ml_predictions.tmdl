@@ -1,0 +1,104 @@
+table ml_predictions
+	lineageTag: 981b28a6-c650-465d-bff1-34d16754cc45
+
+	column ticker
+		dataType: string
+		lineageTag: 8c4452d1-5076-4ab5-9fd1-ef4d0801c097
+		summarizeBy: none
+		sourceColumn: ticker
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 81f87ad6-af50-4428-8738-83e06f674034
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column split
+		dataType: string
+		lineageTag: bd48112b-1fe6-4619-ab9a-4fb1478a44c7
+		summarizeBy: none
+		sourceColumn: split
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual_vol_5d
+		dataType: double
+		lineageTag: 181dff86-6d2b-4b0b-99e5-0e953cbe0926
+		summarizeBy: sum
+		sourceColumn: actual_vol_5d
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column predicted_vol_5d
+		dataType: double
+		lineageTag: ca22b970-3bfe-44d6-95a3-b3414c4c3b06
+		summarizeBy: sum
+		sourceColumn: predicted_vol_5d
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column baseline_vol_5d
+		dataType: double
+		lineageTag: c8fa4d33-a328-4211-973d-b74a7f20dc72
+		summarizeBy: sum
+		sourceColumn: baseline_vol_5d
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column prediction_error
+		dataType: double
+		lineageTag: 03a4fe6f-700d-4c9b-b714-7a3d626a9b2f
+		summarizeBy: sum
+		sourceColumn: prediction_error
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column absolute_error
+		dataType: double
+		lineageTag: 0e3ee1cf-abcc-4a7f-91ee-ae54ccfef3cf
+		summarizeBy: sum
+		sourceColumn: absolute_error
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column used_in_evaluation
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6e17aa5f-beab-4f9f-a854-f6153c6bdf7c
+		summarizeBy: none
+		sourceColumn: used_in_evaluation
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ml_predictions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("D:\DEPI\MarketPulse Graduation Project\data\processed\ml_predictions.csv"),[Delimiter=",", Columns=9, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ticker", type text}, {"date", type date}, {"split", type text}, {"actual_vol_5d", type number}, {"predicted_vol_5d", type number}, {"baseline_vol_5d", type number}, {"prediction_error", type number}, {"absolute_error", type number}, {"used_in_evaluation", type logical}}),
+				    #"Sorted Rows" = Table.Sort(#"Changed Type",{{"date", Order.Ascending}})
+				in
+				    #"Sorted Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

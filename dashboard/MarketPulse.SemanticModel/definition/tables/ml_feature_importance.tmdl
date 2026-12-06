@@ -1,0 +1,43 @@
+table ml_feature_importance
+	lineageTag: b5d41844-614e-474a-831d-aa1cc4527fe6
+
+	column feature
+		dataType: string
+		lineageTag: 90cc8ebe-2b1f-4101-bb43-8de815123ff3
+		summarizeBy: none
+		sourceColumn: feature
+
+		annotation SummarizationSetBy = Automatic
+
+	column importance_train_model
+		dataType: double
+		lineageTag: 5d85c0a6-4c20-4998-bdc1-3d1e2abadc73
+		summarizeBy: sum
+		sourceColumn: importance_train_model
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column importance_final_model
+		dataType: double
+		lineageTag: e4ccadef-c014-43dd-9852-6b687ae6ce37
+		summarizeBy: sum
+		sourceColumn: importance_final_model
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition ml_feature_importance = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("D:\DEPI\MarketPulse Graduation Project\data\processed\ml_feature_importance.csv"),[Delimiter=",", Columns=3, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"feature", type text}, {"importance_train_model", type number}, {"importance_final_model", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

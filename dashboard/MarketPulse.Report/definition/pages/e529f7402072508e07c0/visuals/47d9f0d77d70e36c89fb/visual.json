@@ -1,0 +1,74 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "47d9f0d77d70e36c89fb",
+  "position": {
+    "x": 1123.0305604158527,
+    "y": 169.08080928194065,
+    "z": 4004,
+    "height": 148.20663529651588,
+    "width": 254.66492262218222,
+    "tabOrder": 4004
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "MAE Improvement %"
+                }
+              },
+              "queryRef": "_Measures.MAE Improvement %",
+              "nativeQueryRef": "MAE Improvement %"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "MAE Improvement %"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "aa140c32a53abebbbb5c",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "MAE Improvement %"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

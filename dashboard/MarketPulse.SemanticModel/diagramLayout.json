@@ -4,7 +4,7 @@
     {
       "ordinal": 0,
       "scrollPosition": {
-        "x": 927.59995954101055,
+        "x": 879.20343991278389,
         "y": 0
       },
       "nodes": [
@@ -249,6 +249,58 @@
           "nodeIndex": "_Measures",
           "size": {
             "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2731.3926758725788,
+            "y": 687.49755175256109
+          },
+          "nodeIndex": "ml_metrics",
+          "nodeLineageTag": "ed8314df-ddb7-4982-9952-0bcc1374f748",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2965.3926758725788,
+            "y": 651.49755175256109
+          },
+          "nodeIndex": "ml_predictions",
+          "nodeLineageTag": "981b28a6-c650-465d-bff1-34d16754cc45",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3199.3926758725788,
+            "y": 649.49755175256109
+          },
+          "nodeIndex": "ml_latest_forecasts",
+          "nodeLineageTag": "0ea53570-98f8-41e8-befb-635ebb32bbd0",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3433.3926758725788,
+            "y": 723.49755175256109
+          },
+          "nodeIndex": "ml_feature_importance",
+          "nodeLineageTag": "b5d41844-614e-474a-831d-aa1cc4527fe6",
+          "size": {
+            "height": 152,
             "width": 234
           },
           "zIndex": 0

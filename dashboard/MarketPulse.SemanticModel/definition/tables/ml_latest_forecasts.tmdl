@@ -1,0 +1,118 @@
+table ml_latest_forecasts
+	lineageTag: 0ea53570-98f8-41e8-befb-635ebb32bbd0
+
+	column ticker
+		dataType: string
+		lineageTag: 7901609a-db2a-4d0e-9261-392c04c48b9f
+		summarizeBy: none
+		sourceColumn: ticker
+
+		annotation SummarizationSetBy = Automatic
+
+	column prediction_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 61bf09dd-ccd4-4357-9dd9-3bbb95ba5df2
+		summarizeBy: none
+		sourceColumn: prediction_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column predicted_vol_5d
+		dataType: double
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 90d87338-7219-4b77-8874-289142681b8f
+		summarizeBy: sum
+		sourceColumn: predicted_vol_5d
+
+		annotation SummarizationSetBy = Automatic
+
+	column current_vol_20d
+		dataType: double
+		lineageTag: 1259a177-28b1-4115-8d10-669e28fc1c23
+		summarizeBy: sum
+		sourceColumn: current_vol_20d
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column current_vol_63d
+		dataType: double
+		lineageTag: ce41efd2-bed3-4e03-ab37-0ccf00bd9e4c
+		summarizeBy: sum
+		sourceColumn: current_vol_63d
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column has_news
+		dataType: int64
+		formatString: 0
+		lineageTag: eb21acda-3bab-41b3-b9ac-926d890e559e
+		summarizeBy: sum
+		sourceColumn: has_news
+
+		annotation SummarizationSetBy = Automatic
+
+	column news_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 573ebcdc-19f7-47f0-a7d9-4dfa6c8baba4
+		summarizeBy: sum
+		sourceColumn: news_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_sentiment
+		dataType: double
+		lineageTag: c2fb6b6b-d805-4099-8c07-80861f8dd27b
+		summarizeBy: sum
+		sourceColumn: avg_sentiment
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column event_count
+		dataType: int64
+		formatString: 0
+		lineageTag: f665ea54-d2e7-42d1-9685-ca65d929b3c7
+		summarizeBy: sum
+		sourceColumn: event_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_category
+		dataType: string
+		lineageTag: 832aaf04-553f-44dc-b56e-7304e1f74d92
+		summarizeBy: none
+		sourceColumn: risk_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column forecast_type
+		dataType: string
+		lineageTag: 80849c5c-9d64-4d98-b1d4-1740f653abd1
+		summarizeBy: none
+		sourceColumn: forecast_type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ml_latest_forecasts = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("D:\DEPI\MarketPulse Graduation Project\data\processed\ml_latest_forecasts.csv"),[Delimiter=",", Columns=11, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ticker", type text}, {"prediction_date", type date}, {"predicted_vol_5d", type number}, {"current_vol_20d", type number}, {"current_vol_63d", type number}, {"has_news", Int64.Type}, {"news_count", Int64.Type}, {"avg_sentiment", type number}, {"event_count", Int64.Type}, {"risk_category", type text}, {"forecast_type", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

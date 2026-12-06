@@ -23,5 +23,32 @@
         }
       }
     ]
-  }
+  },
+  "visualInteractions": [
+    {
+      "source": "6b02deef8f60ef296d2f",
+      "target": "b7a08de8a4a883f8cd0c",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6b02deef8f60ef296d2f",
+      "target": "a82febc5f091cee4e481",
+      "type": "NoFilter"
+    },
+    {
+      "source": "f24d0c7a356705149a12",
+      "target": "05f66f190d7723489343",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6b02deef8f60ef296d2f",
+      "target": "05f66f190d7723489343",
+      "type": "NoFilter"
+    },
+    {
+      "source": "6b02deef8f60ef296d2f",
+      "target": "f24d0c7a356705149a12",
+      "type": "NoFilter"
+    }
+  ]
 }
